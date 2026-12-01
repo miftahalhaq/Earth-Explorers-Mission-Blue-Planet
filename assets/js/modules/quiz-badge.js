@@ -1,16 +1,16 @@
-/* SAHNE 11 & 12: TANI KOYUCU TEST VE ROZET OLUŞTURUCU */
+/* SCENE 11 & 12: DIAGNOSTIC BRANCHED TREE QUIZ AND MASTER BADGE */
 const QuizBadge = (() => {
-  let currentQ = 0;
+  let currentNodeId = "node1";
 
   function start() {
-    currentQ = 0;
-    renderQuestion();
+    currentNodeId = CONTENT_EN.diagnosticTree.startNode;
+    renderNode(currentNodeId);
   }
 
-  function renderQuestion() {
-    const qData = CONTENT_TR.quizQuestions[currentQ];
-    document.getElementById("quiz-progress-tag").textContent = `Soru ${currentQ + 1} / ${CONTENT_TR.quizQuestions.length}`;
-    document.getElementById("quiz-question-text").textContent = qData.question;
+  function renderNode(nodeId) {
+    const node = CONTENT_EN.diagnosticTree.nodes[nodeId];
+    document.getElementById("quiz-progress-tag").textContent = node.stepLabel;
+    document.getElementById("quiz-question-text").textContent = node.question;
 
     const hintBox = document.getElementById("quiz-hint-box");
     hintBox.className = "feedback-banner hidden";
@@ -18,28 +18,27 @@ const QuizBadge = (() => {
     const optBox = document.getElementById("quiz-options-box");
     optBox.innerHTML = "";
 
-    qData.options.forEach(opt => {
+    node.options.forEach(opt => {
       const btn = document.createElement("button");
       btn.className = "quiz-opt-btn";
       btn.textContent = opt.text;
 
       btn.addEventListener("click", () => {
-        if (opt.correct) {
+        if (opt.isCorrect) {
           AudioEngine.playChime();
-          currentQ++;
-          if (currentQ < CONTENT_TR.quizQuestions.length) {
-            App.setCosmo("celebrate", "Doğru cevap! Bir sonraki soruya geçiyoruz.");
-            renderQuestion();
-          } else {
+          if (opt.nextNode === "COMPLETE") {
             App.finishMission();
+          } else {
+            App.setCosmo("celebrate", "Spot on! Let's move to the next decision node.");
+            renderNode(opt.nextNode);
           }
         } else {
           AudioEngine.playBounce();
           btn.classList.add("shake-error");
-          setTimeout(() => btn.classList.remove("shake-error"), 450);
-          hintBox.className = "feedback-banner error";
-          hintBox.textContent = opt.hint;
-          App.setCosmo("thinking", opt.hint);
+          setTimeout(() => {
+            App.setCosmo("thinking", "Let's review a quick clue and try that again!");
+            renderNode(opt.nextNode);
+          }, 450);
         }
       });
 
@@ -70,7 +69,7 @@ const QuizBadge = (() => {
         URL.revokeObjectURL(url);
 
         const link = document.createElement("a");
-        link.download = "Usta-Gezegen-Kasifi-Rozeti.png";
+        link.download = "Master-Planet-Explorer-Badge.png";
         link.href = canvas.toDataURL("image/png");
         link.click();
       };
@@ -82,7 +81,7 @@ const QuizBadge = (() => {
     });
 
     document.getElementById("btn-review-missions").addEventListener("click", () => {
-      App.showView("view-dashboard", "Görev Kontrol Paneli");
+      App.showView("view-dashboard", "Mission Control Dashboard");
     });
   }
 

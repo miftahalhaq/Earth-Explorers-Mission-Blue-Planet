@@ -1,309 +1,316 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dünya Kaşifleri: Mavi Gezegen Görevi</title>
+  <title>Earth Explorers: Mission Blue Planet</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/animation.css" />
 </head>
 <body>
   <div id="app-shell">
-    <!-- ÜST KONTROL PANELİ (HUD) -->
     <header class="hud-header">
       <div class="hud-left">
-        <button id="btn-home" class="icon-btn" title="Görev Kontrol Paneli">
-          🛸 <span>Kontrol Paneli</span>
+        <button id="btn-home" class="icon-btn" title="Mission Control Dashboard">
+          <span>Mission Control</span>
         </button>
-        <h1 id="scene-title">Yörünge Uzay Laboratuvarı</h1>
+        <h1 id="scene-title">Orbital Space Lab</h1>
       </div>
 
-      <div class="hud-progress" aria-label="Görev İlerlemesi">
-        <div class="prog-step" id="prog-pod1">1. Şekil</div>
+      <div class="hud-progress" aria-label="Mission Progress">
+        <div class="prog-step" id="prog-pod1">1. Shape</div>
         <div class="prog-line"></div>
-        <div class="prog-step" id="prog-pod2">2. Katmanlar</div>
+        <div class="prog-step" id="prog-pod2">2. Layers</div>
         <div class="prog-line"></div>
-        <div class="prog-step" id="prog-pod3">3. Yörünge</div>
+        <div class="prog-step" id="prog-pod3">3. Orbit</div>
         <div class="prog-line"></div>
-        <div class="prog-step" id="prog-quiz">4. Kontrol</div>
+        <div class="prog-step" id="prog-quiz">4. Check</div>
       </div>
 
       <div class="hud-right">
-        <button id="btn-toggle-sound" class="icon-btn" title="Sesi Aç / Kapat">
-          🔊 <span id="sound-status-text">Ses Açık</span>
+        <button id="btn-toggle-sound" class="icon-btn" title="Toggle Sound">
+          <span id="sound-status-text">Sound On</span>
         </button>
       </div>
     </header>
 
-    <!-- ANA ETKİLEŞİM ALANI -->
     <main id="stage-container">
-      <!-- SAHNE 1: GÖREV BAŞLANGICI (BRIEFING) -->
+      <!-- SCENE 1: MISSION BRIEFING -->
       <section id="view-briefing" class="view active">
         <div class="briefing-card">
-          <span class="badge-tag">4. Sınıf Fen Bilimleri • Ünite 3</span>
-          <h2>Dünya Kaşifleri:<br/>Mavi Gezegen Görevi</h2>
+          <span class="badge-tag">Grade 4 Science • Unit 3</span>
+          <h2>Earth Explorers:<br/>Mission Blue Planet</h2>
           <p>
-            Yörünge Uzay Laboratuvarı'na hoş geldin Genç Uzay Harbiyelisi!
-            Gezegenimizin dijital ansiklopedisindeki dosyalar kayboldu.
-            Bilimsel ipuçlarını inceleyerek dosyaları kurtarmaya hazır mısın?
+            Welcome to the Orbital Space Lab, Junior Space Cadet!
+            Planet Earth's digital encyclopedia has lost its files.
+            Examine scientific clues and rebuild the models to restore them.
           </p>
           <button id="btn-start-mission" class="primary-btn pulse-anim">
-            GÖREVE BAŞLA 🚀
+            Start Mission
           </button>
         </div>
       </section>
 
-      <!-- SAHNE 2: GÖREV KONTROL PANELİ (DASHBOARD) -->
+      <!-- SCENE 2: MISSION CONTROL DASHBOARD -->
       <section id="view-dashboard" class="view">
         <div class="dash-intro">
-          <h2>Bir Öğrenme Kapsülü Seç</h2>
-          <p>Ansiklopediyi onarmak için görevleri sırayla tamamla!</p>
+          <h2>Choose a Learning Pod</h2>
+          <p>Complete all three pods in order to restore Earth's files.</p>
         </div>
         <div class="pods-grid">
           <div class="pod-card" id="card-pod1" data-pod="1">
-            <div class="pod-status" id="status-pod1">Açık</div>
+            <div class="pod-status" id="status-pod1">Unlocked</div>
             <div class="pod-visual" id="dash-icon-pod1"></div>
-            <h3>1. Şekil Laboratuvarı</h3>
-            <p>Dünya'nın şeklini kanıtlarla keşfet.</p>
-            <button class="pod-btn" id="btn-enter-pod1">Kapsüle Gir</button>
+            <h3>1. The Shape Lab</h3>
+            <p>Investigate clues to discover Earth's true shape.</p>
+            <button class="pod-btn" id="btn-enter-pod1">Enter Pod</button>
           </div>
 
           <div class="pod-card locked" id="card-pod2" data-pod="2">
-            <div class="pod-status" id="status-pod2">🔒 Kilitli</div>
+            <div class="pod-status" id="status-pod2">Locked</div>
             <div class="pod-visual" id="dash-icon-pod2"></div>
-            <h3>2. Katman Atölyesi</h3>
-            <p>İç ve dış katmanları doğru sırayla kur.</p>
-            <button class="pod-btn" id="btn-enter-pod2" disabled>Kilitli</button>
+            <h3>2. The Layer Workshop</h3>
+            <p>Build Earth's inner layers and outer systems.</p>
+            <button class="pod-btn" id="btn-enter-pod2" disabled>Locked</button>
           </div>
 
           <div class="pod-card locked" id="card-pod3" data-pod="3">
-            <div class="pod-status" id="status-pod3">🔒 Kilitli</div>
+            <div class="pod-status" id="status-pod3">Locked</div>
             <div class="pod-visual" id="dash-icon-pod3"></div>
-            <h3>3. Yörünge Simülatörü</h3>
-            <p>Dönme ve dolanma hareketlerini test et.</p>
-            <button class="pod-btn" id="btn-enter-pod3" disabled>Kilitli</button>
+            <h3>3. The Orbit Simulator</h3>
+            <p>Test Earth's daily spin and yearly journey.</p>
+            <button class="pod-btn" id="btn-enter-pod3" disabled>Locked</button>
           </div>
         </div>
       </section>
 
-      <!-- POD 1: ŞEKİL LABORATUVARI -->
+      <!-- POD 1: THE SHAPE LAB -->
       <section id="view-pod1" class="view">
-        <!-- Adım 1A: Kanıt Kartları -->
         <div id="pod1-step-evidence" class="sub-step active">
           <div class="step-instruction">
-            <h3>Adım 1: Bilimsel Kanıtları İncele</h3>
-            <p>Tahmin yapmadan önce 3 gözlem kartının tamamına tıkla ve incele.</p>
+            <h3>Step 1: Inspect the Evidence</h3>
+            <p>Tap each of the three clue cards to examine the observations.</p>
           </div>
           <div class="evidence-grid">
             <div class="evidence-card" data-card="ship">
               <div class="ev-img" id="ev-svg-ship"></div>
-              <h4>Ufuktaki Gemi</h4>
-              <span class="ev-check">İncelenmedi</span>
+              <h4>Ship on the Horizon</h4>
+              <span class="ev-check">Not Inspected</span>
             </div>
             <div class="evidence-card" data-card="shadow">
               <div class="ev-img" id="ev-svg-shadow"></div>
-              <h4>Gölge Boyları</h4>
-              <span class="ev-check">İncelenmedi</span>
+              <h4>Changing Shadows</h4>
+              <span class="ev-check">Not Inspected</span>
             </div>
             <div class="evidence-card" data-card="satellite">
               <div class="ev-img" id="ev-svg-satellite"></div>
-              <h4>Uydu Fotoğrafları</h4>
-              <span class="ev-check">İncelenmedi</span>
+              <h4>Satellite Photos</h4>
+              <span class="ev-check">Not Inspected</span>
             </div>
           </div>
           <button id="btn-to-shape-guess" class="primary-btn" disabled>
-            Tahmin Aşamasına Geç (0/3 İncelendi)
+            Make a Shape Prediction
           </button>
         </div>
 
-        <!-- Adım 1B: Şekil Tahmini -->
         <div id="pod1-step-guess" class="sub-step">
           <div class="step-instruction">
-            <h3>Adım 2: Dünya'nın Şekli Hangisidir?</h3>
-            <p>İncelediğin kanıtlara göre Dünya'nın şeklini seç.</p>
+            <h3>Step 2: What is the Shape of Earth?</h3>
+            <p>Choose the shape that matches the clues you just observed.</p>
           </div>
           <div class="shape-options">
             <button class="shape-choice" id="choice-flat">
               <div class="choice-svg" id="svg-choice-flat"></div>
-              <span>Madeni Para Gibi Düz</span>
+              <span>Flat Like a Coin</span>
             </button>
             <button class="shape-choice" id="choice-sphere">
               <div class="choice-svg" id="svg-choice-sphere"></div>
-              <span>Top Gibi Küre</span>
+              <span>Round Like a Ball</span>
             </button>
           </div>
           <div id="pod1-feedback-box" class="feedback-banner hidden"></div>
         </div>
       </section>
 
-      <!-- POD 2: KATMAN ATÖLYESİ -->
+      <!-- POD 2: THE LAYER WORKSHOP -->
       <section id="view-pod2" class="view">
-        <!-- Adım 2A: İç Katmanlar -->
         <div id="pod2-inner" class="sub-step active">
           <div class="step-instruction">
-            <h3>Bölüm 1: Dünya'nın İç Katmanları</h3>
-            <p>Etiketleri sürükleyerek kesit üzerindeki doğru katmana bırak (veya etikete tıklayıp katmanı seç).</p>
+            <h3>Part 1: Earth's Internal Layers</h3>
+            <p>Drag each label to its matching layer slot, or tap a label and then tap a slot.</p>
           </div>
           <div class="layer-workspace">
             <div class="draggable-tray" id="inner-tray">
-              <div class="drag-chip" draggable="true" data-target="inner-core" style="--chip-color:#FACC15; --text-color:#0F172A;">İç Çekirdek</div>
-              <div class="drag-chip" draggable="true" data-target="outer-core" style="--chip-color:#F97316; --text-color:#FFFFFF;">Dış Çekirdek</div>
-              <div class="drag-chip" draggable="true" data-target="mantle" style="--chip-color:#DC2626; --text-color:#FFFFFF;">Manto</div>
-              <div class="drag-chip" draggable="true" data-target="crust" style="--chip-color:#78350F; --text-color:#FFFFFF;">Yer Kabuğu</div>
+              <div class="drag-chip" data-target="inner-core" style="--chip-color:#FACC15; --text-color:#0F172A;">Inner Core</div>
+              <div class="drag-chip" data-target="outer-core" style="--chip-color:#F97316; --text-color:#FFFFFF;">Outer Core</div>
+              <div class="drag-chip" data-target="mantle" style="--chip-color:#DC2626; --text-color:#FFFFFF;">Mantle</div>
+              <div class="drag-chip" data-target="crust" style="--chip-color:#78350F; --text-color:#FFFFFF;">Crust</div>
             </div>
             <div class="diagram-stage">
               <div id="svg-cutaway-holder"></div>
               <div class="drop-targets-list">
-                <div class="drop-slot" data-accept="crust">1. En Dış İnce Tabaka: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="mantle">2. Orta Sıcak Tabaka: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="outer-core">3. Sıvı Çekirdek Tabakası: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="inner-core">4. En İç Merkez: <span>Buraya Bırak</span></div>
+                <div class="drop-slot" data-accept="crust">1. Thin Outer Surface: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="mantle">2. Thick Hot Middle Layer: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="outer-core">3. Liquid Metal Layer: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="inner-core">4. Solid Hot Center: <span>Drop Here</span></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Adım 2B: Dış Katmanlar -->
         <div id="pod2-outer" class="sub-step">
           <div class="step-instruction">
-            <h3>Bölüm 2: Dünya'nın Dış Katmanları</h3>
-            <p>Hava, su, kara ve canlı yaşam alanlarını eşleştir.</p>
+            <h3>Part 2: Earth's Outer Layers</h3>
+            <p>Match air, water, land, and living things to the correct region.</p>
           </div>
           <div class="layer-workspace">
             <div class="draggable-tray" id="outer-tray">
-              <div class="drag-chip" draggable="true" data-target="atmosphere" style="--chip-color:#38BDF8; --text-color:#0F172A;">Hava Küre (Atmosfer)</div>
-              <div class="drag-chip" draggable="true" data-target="hydrosphere" style="--chip-color:#0284C7; --text-color:#FFFFFF;">Su Küre (Hidrosfer)</div>
-              <div class="drag-chip" draggable="true" data-target="lithosphere" style="--chip-color:#78716C; --text-color:#FFFFFF;">Taş Küre (Litosfer)</div>
-              <div class="drag-chip" draggable="true" data-target="biosphere" style="--chip-color:#16A34A; --text-color:#FFFFFF;">Canlı Küre (Biyosfer)</div>
+              <div class="drag-chip" data-target="atmosphere" style="--chip-color:#38BDF8; --text-color:#0F172A;">Atmosphere</div>
+              <div class="drag-chip" data-target="hydrosphere" style="--chip-color:#0284C7; --text-color:#FFFFFF;">Hydrosphere</div>
+              <div class="drag-chip" data-target="lithosphere" style="--chip-color:#78716C; --text-color:#FFFFFF;">Lithosphere</div>
+              <div class="drag-chip" data-target="biosphere" style="--chip-color:#16A34A; --text-color:#FFFFFF;">Biosphere</div>
             </div>
             <div class="diagram-stage">
               <div id="svg-outer-holder"></div>
               <div class="drop-targets-list">
-                <div class="drop-slot" data-accept="atmosphere">Gökyüzü & Bulutlar: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="lithosphere">Dağlar & Toprak: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="biosphere">Ağaçlar & Kuşlar: <span>Buraya Bırak</span></div>
-                <div class="drop-slot" data-accept="hydrosphere">Denizler & Nehirler: <span>Buraya Bırak</span></div>
+                <div class="drop-slot" data-accept="atmosphere">Sky and Clouds: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="lithosphere">Mountains and Soil: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="biosphere">Trees and Animals: <span>Drop Here</span></div>
+                <div class="drop-slot" data-accept="hydrosphere">Oceans and Rivers: <span>Drop Here</span></div>
               </div>
             </div>
           </div>
+          <div id="pod2-complete-actions" class="hidden" style="display:flex; gap:0.8rem; margin-top:0.5rem;">
+            <button id="btn-pod2-review" class="secondary-btn">Review Inner Layers</button>
+            <button id="btn-pod2-next" class="primary-btn">Enter Orbit Simulator</button>
+          </div>
         </div>
       </section>
 
-      <!-- POD 3: YÖRÜNGE SİMÜLATÖRÜ -->
+      <!-- POD 3: THE ORBIT SIMULATOR -->
       <section id="view-pod3" class="view">
-        <!-- Adım 3A: Dönme (Gece ve Gündüz) -->
         <div id="pod3-rotation" class="sub-step active">
           <div class="step-instruction">
-            <h3>Simülasyon 1: Dünya'nın Kendi Ekseni Etrafında Dönmesi</h3>
-            <p>Kaydırıcıyı hareket ettirerek Dünya'yı döndür ve Gece-Gündüz oluşumunu gözlemle.</p>
+            <h3>Simulation 1: Earth's Rotation on Its Axis</h3>
+            <p>Move the slider to spin Earth and observe how sunlight creates day and night.</p>
           </div>
           <div class="sim-box rotation-layout">
             <div class="sim-sun" id="sim-sun-rot"></div>
-            <div class="sim-rays">☀️ Güneş Işınları ➔</div>
+            <div class="sim-rays">Sunlight</div>
             <div class="sim-earth-wrap">
-              <span class="label-day">GÜNDÜZ (Aydınlık)</span>
+              <span class="label-day">Day</span>
               <div id="sim-earth-rot"></div>
-              <span class="label-night">GECE (Karanlık)</span>
+              <span class="label-night">Night</span>
             </div>
           </div>
           <div class="sim-controls">
-            <label for="slider-rotation">Dönme Açısı: <strong id="rot-deg-val">0°</strong></label>
+            <label for="slider-rotation">Spin Angle: <strong id="rot-deg-val">0°</strong></label>
             <input type="range" id="slider-rotation" min="0" max="360" value="0" />
-            <button id="btn-auto-rot" class="secondary-btn">▶️ Otomatik Döndür</button>
-            <button id="btn-next-revolution" class="primary-btn" disabled>2. Simülasyona Geç (Dolanma) ➔</button>
+            <button id="btn-auto-rot" class="secondary-btn">Auto Spin</button>
+            <button id="btn-next-revolution" class="primary-btn" disabled>Go to Orbit Simulation</button>
           </div>
         </div>
 
-        <!-- Adım 3B: Dolanma (1 Yıl = 365 Gün) -->
         <div id="pod3-revolution" class="sub-step">
           <div class="step-instruction">
-            <h3>Simülasyon 2: Dünya'nın Güneş Etrafında Dolanması</h3>
-            <p>Dünya'yı yörüngesinde tam bir tur (365 gün) hareket ettir.</p>
+            <h3>Simulation 2: Earth's Revolution Around the Sun</h3>
+            <p>Move Earth along its orbit path to complete one full year of 365 days.</p>
           </div>
           <div class="sim-box revolution-layout">
-            <svg id="orbit-canvas" viewBox="0 0 460 250">
-              <ellipse cx="230" cy="125" rx="175" ry="85" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="8,6" />
-              <circle cx="230" cy="125" r="34" fill="#FBBF24" stroke="#F59E0B" stroke-width="4" />
-              <text x="230" y="130" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="bold">GÜNEŞ</text>
-              <g id="orbiting-earth-group" transform="translate(405, 125)">
+            <svg id="orbit-canvas" viewBox="0 0 480 260">
+              <ellipse cx="240" cy="130" rx="175" ry="85" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="8,6" />
+              <circle cx="415" cy="130" r="4" fill="#7DD3FC" />
+              <text x="424" y="134" fill="#94A3B8" font-size="10">Start / 365 Days</text>
+              <circle cx="240" cy="215" r="4" fill="#7DD3FC" />
+              <text x="240" y="232" text-anchor="middle" fill="#94A3B8" font-size="10">91 Days</text>
+              <circle cx="65" cy="130" r="4" fill="#7DD3FC" />
+              <text x="56" y="134" text-anchor="end" fill="#94A3B8" font-size="10">182 Days</text>
+              <circle cx="240" cy="45" r="4" fill="#7DD3FC" />
+              <text x="240" y="34" text-anchor="middle" fill="#94A3B8" font-size="10">273 Days</text>
+
+              <circle cx="240" cy="130" r="34" fill="#FBBF24" stroke="#F59E0B" stroke-width="4" />
+              <text x="240" y="134" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="bold">SUN</text>
+
+              <g id="orbiting-earth-group" transform="translate(415, 130)">
                 <circle r="18" fill="#2563EB" stroke="#93C5FD" stroke-width="2" />
                 <circle cx="-4" cy="-3" r="6" fill="#22C55E" />
-                <text y="32" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="bold">Dünya</text>
+                <path id="orbit-earth-shadow" d="M0 -18 A18 18 0 0 1 0 18 Z" fill="#0F172A" opacity="0.72" />
+                <text y="32" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="bold">Earth</text>
               </g>
             </svg>
             <div class="day-counter-badge">
-              Geçen Süre: <span id="rev-days-val">0</span> / 365 Gün
+              Days Passed: <span id="rev-days-val">0</span> of 365 Days
             </div>
           </div>
           <div class="sim-controls">
-            <label for="slider-revolution">Yörünge İlerlemesi:</label>
+            <label for="slider-revolution">Orbit Progress:</label>
             <input type="range" id="slider-revolution" min="0" max="365" value="0" />
-            <button id="btn-reset-rev" class="secondary-btn">🔄 Sıfırla</button>
-            <button id="btn-to-quiz" class="primary-btn" disabled>Görev Kontrol Testine Geç ➔</button>
+            <button id="btn-reset-rev" class="secondary-btn">Reset</button>
+            <button id="btn-to-quiz" class="primary-btn" disabled>Start Mission Check</button>
           </div>
         </div>
       </section>
 
-      <!-- SAHNE 11: TANI KOYUCU DALLANAN AĞAÇ TESTİ (QUIZ) -->
+      <!-- SCENE 11: DIAGNOSTIC BRANCHED TREE QUIZ -->
       <section id="view-quiz" class="view">
         <div class="quiz-container">
-          <span class="badge-tag" id="quiz-progress-tag">Soru 1 / 3</span>
-          <h2 id="quiz-question-text">Soru yükleniyor...</h2>
+          <span class="badge-tag" id="quiz-progress-tag">Decision Node 1</span>
+          <h2 id="quiz-question-text">Loading question...</h2>
           <div class="quiz-options" id="quiz-options-box"></div>
           <div id="quiz-hint-box" class="feedback-banner hidden"></div>
         </div>
       </section>
 
-      <!-- SAHNE 12: GÖREV TAMAMLANDI & ROZET -->
+      <!-- SCENE 12: MISSION COMPLETE & BADGE -->
       <section id="view-complete" class="view">
         <div class="complete-card">
-          <h2>🎉 Görev Tamamlandı!</h2>
-          <p>Tebrikler Genç Uzay Harbiyelisi! Dünya ansiklopedisinin tüm dosyalarını başarıyla kurtardın.</p>
+          <h2>Mission Complete!</h2>
+          <p>Amazing work, Junior Space Cadet! You restored all files in Planet Earth's digital encyclopedia.</p>
           <div id="final-badge-holder"></div>
           <div class="complete-actions">
-            <button id="btn-download-badge" class="primary-btn">🏅 Rozeti İndir (PNG)</button>
-            <button id="btn-print-badge" class="secondary-btn">🖨️ Yazdır</button>
-            <button id="btn-review-missions" class="secondary-btn">🔄 Görevlere Dön</button>
+            <button id="btn-download-badge" class="primary-btn">Download Badge</button>
+            <button id="btn-print-badge" class="secondary-btn">Print Badge</button>
+            <button id="btn-review-missions" class="secondary-btn">Review Missions</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- ALT REHBER ÇUBUĞU (COSMO DOCK) -->
+    <!-- COSMO DOCK -->
     <footer class="cosmo-dock">
       <div class="cosmo-avatar" id="cosmo-avatar-box"></div>
       <div class="cosmo-speech">
         <div class="cosmo-header">
-          <strong>Cosmo (Uzay Baykuşu)</strong>
-          <button id="btn-replay-speech" class="mini-speak-btn" title="Konuşmayı Tekrar Dinle">🔊 Tekrar Dinle</button>
+          <strong>Cosmo the Space Owl</strong>
+          <button id="btn-replay-speech" class="mini-speak-btn" title="Repeat Instructions">Repeat Voice</button>
         </div>
-        <p id="cosmo-dialogue">Yörünge Uzay Laboratuvarı'na hoş geldin! Göreve başlamak için düğmeye tıkla.</p>
+        <p id="cosmo-dialogue">Welcome to the Orbital Space Lab! Press Start Mission when you are ready.</p>
       </div>
     </footer>
   </div>
 
-  <!-- KANIT İNCELEME MODALI -->
+  <!-- EVIDENCE MODAL -->
   <div id="evidence-modal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 id="modal-ev-title">Kanıt Başlığı</h3>
+      <h3 id="modal-ev-title">Evidence Title</h3>
       <div id="modal-ev-visual" class="modal-visual"></div>
-      <p id="modal-ev-desc">Açıklama metni</p>
-      <button id="btn-close-modal" class="primary-btn">Anladım, Kapat ✓</button>
+      <p id="modal-ev-desc">Observation details</p>
+      <button id="btn-close-modal" class="primary-btn">Got It, Close</button>
     </div>
   </div>
 
-  <script src="js/assets.js"></script>
-  <script src="js/data-tr.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/modules/pod1-shape.js"></script>
-  <script src="js/modules/pod2-layers.js"></script>
-  <script src="js/modules/pod3-orbit.js"></script>
-  <script src="js/modules/quiz-badge.js"></script>
-  <script src="js/app.js"></script>
+  <script src="assets/js/assets.js"></script>
+  <script src="assets/js/data-en.js"></script>
+  <script src="assets/js/audio.js"></script>
+  <script src="assets/js/modules/pod1-shape.js"></script>
+  <script src="assets/js/modules/pod2-layers.js"></script>
+  <script src="assets/js/modules/pod3-orbit.js"></script>
+  <script src="assets/js/modules/quiz-badge.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>

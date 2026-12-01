@@ -1,4 +1,4 @@
-/* POD 3: YÖRÜNGE SİMÜLATÖRÜ (DÖNME VE DOLANMA) */
+/* POD 3: THE ORBIT SIMULATOR */
 const Pod3Orbit = (() => {
   let rotInterval = null;
   let rotExplored = false;
@@ -14,7 +14,7 @@ const Pod3Orbit = (() => {
 
     function updateRotation(deg) {
       rotValText.textContent = `${deg}°`;
-      const spinBody = document.getElementById("earth-spin-body");
+      const spinBody = document.querySelector("#sim-earth-rot .earth-spin-body");
       if (spinBody) {
         spinBody.setAttribute("transform", `rotate(${deg} 80 80)`);
       }
@@ -22,7 +22,7 @@ const Pod3Orbit = (() => {
         rotExplored = true;
         btnNextRev.disabled = false;
         AudioEngine.playChime();
-        App.setCosmo("celebrate", "Gördün mü? Güneş'e bakan tarafta gündüz, arka tarafta ise gece yaşanıyor!");
+        App.setCosmo("celebrate", "Look at that! The side facing the Sun has day while the dark side has night!");
       }
     }
 
@@ -32,9 +32,9 @@ const Pod3Orbit = (() => {
       if (rotInterval) {
         clearInterval(rotInterval);
         rotInterval = null;
-        btnAutoRot.textContent = "▶️ Otomatik Döndür";
+        btnAutoRot.textContent = "Auto Spin";
       } else {
-        btnAutoRot.textContent = "⏸️ Durdur";
+        btnAutoRot.textContent = "Pause Spin";
         rotInterval = setInterval(() => {
           let nextVal = (Number(sliderRot.value) + 6) % 361;
           sliderRot.value = nextVal;
@@ -47,21 +47,26 @@ const Pod3Orbit = (() => {
       if (rotInterval) clearInterval(rotInterval);
       document.getElementById("pod3-rotation").classList.remove("active");
       document.getElementById("pod3-revolution").classList.add("active");
-      App.setCosmo("welcome", "Şimdi kaydırıcıyı kullanarak Dünya'yı Güneş etrafında 365 gün boyunca dolandır!");
+      App.setCosmo("welcome", "Now move the slider to guide Earth all the way around the Sun for 365 days!");
     });
 
-    // Simülasyon 2: Dolanma (Elips Yörünge)
     const sliderRev = document.getElementById("slider-revolution");
     const daysText = document.getElementById("rev-days-val");
     const earthGroup = document.getElementById("orbiting-earth-group");
+    const earthShadow = document.getElementById("orbit-earth-shadow");
     const btnToQuiz = document.getElementById("btn-to-quiz");
 
     function updateRevolution(days) {
       daysText.textContent = days;
       const angle = (Number(days) / 365) * 2 * Math.PI;
-      const cx = 230 + 175 * Math.cos(angle);
-      const cy = 125 + 85 * Math.sin(angle);
+      const cx = 240 + 175 * Math.cos(angle);
+      const cy = 130 + 85 * Math.sin(angle);
       earthGroup.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+
+      const degToSun = (angle * 180) / Math.PI;
+      if (earthShadow) {
+        earthShadow.setAttribute("transform", `rotate(${degToSun.toFixed(1)})`);
+      }
 
       if (Number(days) >= 360) {
         daysText.textContent = "365";
@@ -69,7 +74,7 @@ const Pod3Orbit = (() => {
           btnToQuiz.disabled = false;
           AudioEngine.playChime();
           App.completePod(3);
-          App.setCosmo("celebrate", "Tebrikler! Tam 365 gün geçti ve 1 yıl tamamlandı. Şimdi son görev kontrol testine geçelim!");
+          App.setCosmo("celebrate", "One full journey around the Sun takes 365 days, which makes one year! Let's take the final check.");
         }
       }
     }

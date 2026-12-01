@@ -1,4 +1,4 @@
-/* ANA UYGULAMA KONTROLCÜSÜ */
+/* MAIN APPLICATION CONTROLLER */
 const App = (() => {
   const completedPods = new Set();
 
@@ -28,16 +28,16 @@ const App = (() => {
 
     if (podNum === 1) {
       document.getElementById("prog-pod1").classList.add("active");
-      showView("view-pod1", "Kapsül 1: Şekil Laboratuvarı");
-      setCosmo("welcome", "Şekil Laboratuvarı'na hoş geldin! Önce 3 kanıt kartına tıklayarak gözlemleri incele.");
+      showView("view-pod1", "Pod 1: The Shape Lab");
+      setCosmo("welcome", "Welcome to the Shape Lab! Tap each evidence card to inspect the clues.");
     } else if (podNum === 2) {
       document.getElementById("prog-pod2").classList.add("active");
-      showView("view-pod2", "Kapsül 2: Katman Atölyesi");
-      setCosmo("welcome", "Şimdi Dünya'nın iç katmanlarını merkezden dışa doğru yerleştirelim!");
+      showView("view-pod2", "Pod 2: The Layer Workshop");
+      setCosmo("welcome", "Let's rebuild Earth's internal layers from the center outward!");
     } else if (podNum === 3) {
       document.getElementById("prog-pod3").classList.add("active");
-      showView("view-pod3", "Kapsül 3: Yörünge Simülatörü");
-      setCosmo("welcome", "Yörünge Simülatörü'ne hoş geldin! Kaydırıcı ile Dünya'yı döndür ve gece-gündüzü izle.");
+      showView("view-pod3", "Pod 3: The Orbit Simulator");
+      setCosmo("welcome", "Spin Earth on its axis and watch how sunlight reaches different places.");
     }
   }
 
@@ -49,66 +49,61 @@ const App = (() => {
     const cardEl = document.getElementById(`card-pod${podNum}`);
     if (cardEl) {
       cardEl.classList.add("completed");
-      document.getElementById(`status-pod${podNum}`).textContent = "✅ Tamamlandı";
+      document.getElementById(`status-pod${podNum}`).textContent = "Completed";
     }
 
-    // Sonraki kapsülün kilidini aç
     const nextPod = podNum + 1;
     const nextCard = document.getElementById(`card-pod${nextPod}`);
     if (nextCard) {
       nextCard.classList.remove("locked");
-      document.getElementById(`status-pod${nextPod}`).textContent = "Açık";
+      document.getElementById(`status-pod${nextPod}`).textContent = "Unlocked";
       const nextBtn = document.getElementById(`btn-enter-pod${nextPod}`);
       nextBtn.disabled = false;
-      nextBtn.textContent = "Kapsüle Gir";
+      nextBtn.textContent = "Enter Pod";
     }
   }
 
   function startQuiz() {
     document.querySelectorAll(".prog-step").forEach(s => s.classList.remove("active"));
     document.getElementById("prog-quiz").classList.add("active");
-    showView("view-quiz", "Görev Kontrol Testi");
-    setCosmo("thinking", "Simülatörde öğrendiklerini kullanarak soruları yanıtla!");
+    showView("view-quiz", "Mission Check");
+    setCosmo("thinking", "Use what you observed in the simulator to answer each question!");
     QuizBadge.start();
   }
 
   function finishMission() {
     document.getElementById("prog-quiz").classList.add("done");
-    showView("view-complete", "Görev Tamamlandı!");
+    showView("view-complete", "Mission Complete");
     AudioEngine.playChime();
-    setCosmo("celebrate", "Tebrikler Genç Uzay Harbiyelisi! Artık sen bir Usta Gezegen Kaşifisin!");
+    setCosmo("celebrate", "Mission complete, Junior Space Cadet! You are now a Master Planet Explorer!");
   }
 
   function init() {
-    // Başlangıç görselleri
     document.getElementById("cosmo-avatar-box").innerHTML = SVG_ASSETS.cosmoWelcome;
     document.getElementById("dash-icon-pod1").innerHTML = SVG_ASSETS.shapeSphere;
     document.getElementById("dash-icon-pod2").innerHTML = SVG_ASSETS.earthCutaway;
     document.getElementById("dash-icon-pod3").innerHTML = SVG_ASSETS.earthOrbit;
 
-    // Navigasyon butonları
     document.getElementById("btn-start-mission").addEventListener("click", () => {
       AudioEngine.playChime();
-      showView("view-dashboard", "Görev Kontrol Paneli");
-      setCosmo("welcome", "İlk olarak Şekil Laboratuvarı'na gir ve Dünya'nın şeklini araştır!");
+      showView("view-dashboard", "Mission Control Dashboard");
+      setCosmo("welcome", "First, enter the Shape Lab to investigate Earth's shape!");
     });
 
     document.getElementById("btn-home").addEventListener("click", () => {
-      showView("view-dashboard", "Görev Kontrol Paneli");
+      showView("view-dashboard", "Mission Control Dashboard");
     });
 
     document.getElementById("btn-enter-pod1").addEventListener("click", () => openPod(1));
     document.getElementById("btn-enter-pod2").addEventListener("click", () => openPod(2));
     document.getElementById("btn-enter-pod3").addEventListener("click", () => openPod(3));
 
-    // Ses kontrolleri
     document.getElementById("btn-replay-speech").addEventListener("click", () => AudioEngine.replay());
     document.getElementById("btn-toggle-sound").addEventListener("click", () => {
       const active = AudioEngine.toggle();
-      document.getElementById("sound-status-text").textContent = active ? "Ses Açık" : "Ses Kapalı";
+      document.getElementById("sound-status-text").textContent = active ? "Sound On" : "Sound Off";
     });
 
-    // Alt modülleri başlat
     Pod1Shape.init();
     Pod2Layers.init();
     Pod3Orbit.init();
