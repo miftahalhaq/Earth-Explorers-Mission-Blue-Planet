@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ========================================= */
   const state = {
     introStep: 0,
+    tabletRestored: false,
     podsCompleted: {
       shape: false,
       layers: false,
@@ -13,8 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
       inspectedClues: new Set()
     },
     podLayers: {
-      scannedInner: new Set(),
-      scannedOuter: new Set()
+      matchedInner: new Set(),
+      matchedOuter: new Set(),
+      selectedChip: null
     },
     podOrbit: {
       rotationTested: false,
@@ -35,22 +37,22 @@ document.addEventListener('DOMContentLoaded', () => {
   const introSlides = [
     {
       tablet: 'assets/images/astro-tablet-full.png',
-      cosmo: 'assets/images/cosmo-welcome.png',
+      voiceKey: 'intro1',
       text: 'Welcome to the Orbital Science Lab. Our Astro-Tablet keeps every Earth sensor online.',
       button: 'NEXT',
       damageEffect: false
     },
     {
       tablet: 'assets/images/astro-tablet-broken.png',
-      cosmo: 'assets/images/cosmo-thinking.png',
-      text: 'Alert. A cosmic storm struck the station and knocked three data cartridges loose from the Astro-Tablet.',
+      voiceKey: 'intro2',
+      text: 'Watch out! A cosmic storm just struck the station and knocked three data cartridges loose from the Astro-Tablet!',
       button: 'NEXT',
       damageEffect: true
     },
     {
       tablet: 'assets/images/astro-tablet-broken.png',
-      cosmo: 'assets/images/cosmo-welcome.png',
-      text: 'Cadet, explore all three science pods to recover the missing data and restore the Astro-Tablet.',
+      voiceKey: 'intro3',
+      text: 'Cadet, complete the three science pods one by one to recover the cartridges and restore the Astro-Tablet.',
       button: 'ENTER MISSION CONTROL',
       damageEffect: false
     }
@@ -65,36 +67,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const layerZoneDetails = {
     inner: {
       crust: {
+        label: 'CRUST',
         title: 'CRUST OUTER ROCKY SHELL',
-        desc: 'The thin solid outer layer where continents and ocean floors rest. It is about 5 to 70 kilometers thick.'
+        desc: 'The thin solid outer layer where continents and ocean floors rest.'
       },
       mantle: {
+        label: 'MANTLE',
         title: 'MANTLE HOT FLOWING ROCK',
-        desc: 'The thickest layer of Earth made of dense, superheated rock that moves slowly beneath the crust.'
+        desc: 'The thickest layer of Earth made of dense, superheated rock moving slowly beneath the crust.'
       },
       outerCore: {
+        label: 'OUTER CORE',
         title: 'OUTER CORE LIQUID METAL',
         desc: 'A swirling ocean of liquid iron and nickel that creates Earth protective magnetic field.'
       },
       innerCore: {
+        label: 'INNER CORE',
         title: 'INNER CORE SOLID METAL SPHERE',
         desc: 'A scorching solid ball of iron and nickel at Earth center kept solid by intense pressure.'
       }
     },
     outer: {
       atmosphere: {
+        label: 'ATMOSPHERE',
         title: 'ATMOSPHERE BLANKET OF AIR',
-        desc: 'The layer of gases surrounding Earth that provides oxygen to breathe and shields us from harsh space rays.'
+        desc: 'The layer of gases surrounding Earth that provides oxygen and shields us from space rays.'
       },
       biosphere: {
+        label: 'BIOSPHERE',
         title: 'BIOSPHERE ZONE OF LIFE',
         desc: 'Every living organism on Earth including forests, animals, ocean creatures, and people.'
       },
       hydrosphere: {
+        label: 'HYDROSPHERE',
         title: 'HYDROSPHERE ALL EARTH WATER',
-        desc: 'Oceans, rivers, lakes, glaciers, and clouds that cover more than seventy percent of Earth surface.'
+        desc: 'Oceans, rivers, lakes, glaciers, and clouds covering more than seventy percent of Earth.'
       },
       lithosphere: {
+        label: 'LITHOSPHERE',
         title: 'LITHOSPHERE ROCK AND LAND',
         desc: 'Mountains, valleys, soil, and the solid rocky crust forming the ground beneath our feet.'
       }
@@ -179,6 +189,73 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   /* =========================================
+     LARGE COSMO POP-IN / SLIDE-OUT PRESENTER
+  ========================================= */
+  const cosmoPresenter = document.getElementById('cosmo-presenter');
+  const cosmoPresenterImg = document.getElementById('cosmo-presenter-img');
+  const cosmoSpeechText = document.getElementById('cosmo-speech-text');
+  let cosmoHideTimer = null;
+
+  function showCosmoSpeech({ pose = 'welcome', text, voiceKey = null, autoHideMs = 6500, playTyping = true }) {
+    if (cosmoHideTimer) {
+      clearTimeout(cosmoHideTimer);
+      cosmoHideTimer = null;
+    }
+
+    const poseMap = {
+      welcome: 'assets/images/cosmo-welcome.png',
+      thinking: 'assets/images/cosmo-thinking.png',
+      celebrate: 'assets/images/cosmo-celebrate.png'
+    };
+
+    cosmoPresenterImg.src = poseMap[pose] || poseMap.welcome;
+    cosmoSpeechText.textContent = text;
+    cosmoPresenter.classList.add('is-speaking');
+
+    // Play recorded voice line if loaded; otherwise fall back to typing SFX
+    const voiceStarted = voiceKey
+      ? window.soundFX.playVoice(voiceKey, () => {
+          cosmoHideTimer = setTimeout(() => hideCosmoSpeech(), 1400);
+        })
+      : false;
+
+    if (!voiceStarted) {
+      if (playTyping) {
+        window.soundFX.playSfx('typing');
+      }
+      if (autoHideMs > 0) {
+        cosmoHideTimer = setTimeout(() => {
+          hideCosmoSpeech();
+        }, autoHideMs);
+      }
+    }
+  }
+
+  function hideCosmoSpeech() {
+    if (cosmoHideTimer) {
+      clearTimeout(cosmoHideTimer);
+      cosmoHideTimer = null;
+    }
+    window.soundFX.stopVoice();
+    cosmoPresenter.classList.remove('is-speaking');
+  }
+
+  document.getElementById('btn-dismiss-cosmo').addEventListener('click', () => {
+    window.soundFX.playSfx('click');
+    hideCosmoSpeech();
+  });
+
+  // Initial welcome appearance on start screen
+  setTimeout(() => {
+    showCosmoSpeech({
+      pose: 'welcome',
+      voiceKey: 'start',
+      text: 'Welcome aboard, Cadet! Press Start Mission to begin our Earth expedition.',
+      autoHideMs: 6000
+    });
+  }, 450);
+
+  /* =========================================
      AUDIO HUD INITIALIZATION
   ========================================= */
   const btnMute = document.getElementById('btn-toggle-mute');
@@ -193,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   syncAudioHud();
+  window.soundFX.playBgm('lobby');
 
   btnMute.addEventListener('click', () => {
     window.soundFX.toggleMute();
@@ -210,6 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
      SCREEN NAVIGATION HELPER
   ========================================= */
   const topbar = document.getElementById('mission-topbar');
+  const frameBackdrop = document.getElementById('frame-backdrop');
+  const scrollArea = document.getElementById('app');
 
   function showScreen(screenId) {
     document.querySelectorAll('.screen').forEach((sec) => {
@@ -221,20 +301,19 @@ document.addEventListener('DOMContentLoaded', () => {
       target.classList.add('is-active');
     }
 
+    const isLobbyScreen = screenId === 'screen-start' || screenId === 'screen-intro' || screenId === 'screen-dashboard';
     const hideTopbar = screenId === 'screen-start' || screenId === 'screen-intro';
     topbar.classList.toggle('is-hidden', hideTopbar);
 
-    if (screenId === 'screen-dashboard' || screenId === 'screen-start' || screenId === 'screen-intro') {
-      window.soundFX.playBgm('lobby');
-    } else {
-      window.soundFX.playBgm('mission');
-    }
+    frameBackdrop.className = `backdrop-layer ${isLobbyScreen ? 'backdrop-lab' : 'backdrop-space'}`;
+    window.soundFX.playBgm(isLobbyScreen ? 'lobby' : 'mission');
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollArea.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   document.getElementById('btn-nav-dashboard').addEventListener('click', () => {
     window.soundFX.playSfx('click');
+    hideCosmoSpeech();
     updateDashboardUI();
     showScreen('screen-dashboard');
   });
@@ -243,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
      SCREEN 1 & 2: START & SKIPPABLE INTRO
   ========================================= */
   const introTabletImg = document.getElementById('intro-tablet-img');
-  const introCosmoImg = document.getElementById('intro-cosmo-img');
   const introStepPill = document.getElementById('intro-step-indicator');
   const introNarration = document.getElementById('intro-narration-text');
   const btnIntroNext = document.getElementById('btn-intro-next');
@@ -252,7 +330,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderIntroSlide(index) {
     const slide = introSlides[index];
     introTabletImg.src = slide.tablet;
-    introCosmoImg.src = slide.cosmo;
     introStepPill.textContent = `STEP ${index + 1} OF ${introSlides.length}`;
     introNarration.textContent = slide.text;
     btnIntroNext.textContent = slide.button;
@@ -264,13 +341,28 @@ document.addEventListener('DOMContentLoaded', () => {
       void introTabletImg.offsetWidth;
       introTabletImg.classList.add('is-shaking');
       setTimeout(() => stormFlash.classList.remove('is-flashing'), 320);
+
+      showCosmoSpeech({
+        pose: 'thinking',
+        voiceKey: slide.voiceKey,
+        text: slide.text,
+        autoHideMs: 6500,
+        playTyping: false
+      });
     } else {
-      window.soundFX.playSfx('typing');
+      showCosmoSpeech({
+        pose: 'welcome',
+        voiceKey: slide.voiceKey,
+        text: slide.text,
+        autoHideMs: 6000,
+        playTyping: true
+      });
     }
   }
 
   document.getElementById('btn-start-mission').addEventListener('click', () => {
     window.soundFX.playSfx('click');
+    window.soundFX.playBgm('lobby');
     state.introStep = 0;
     showScreen('screen-intro');
     renderIntroSlide(0);
@@ -282,19 +374,28 @@ document.addEventListener('DOMContentLoaded', () => {
       state.introStep += 1;
       renderIntroSlide(state.introStep);
     } else {
-      updateDashboardUI();
-      showScreen('screen-dashboard');
+      enterDashboardFromIntro();
     }
   });
 
   document.getElementById('btn-skip-intro').addEventListener('click', () => {
     window.soundFX.playSfx('click');
-    updateDashboardUI();
-    showScreen('screen-dashboard');
+    enterDashboardFromIntro();
   });
 
+  function enterDashboardFromIntro() {
+    updateDashboardUI();
+    showScreen('screen-dashboard');
+    showCosmoSpeech({
+      pose: 'thinking',
+      voiceKey: 'dashStart',
+      text: 'Start with Pod 01 below. Each completed pod unlocks the next one.',
+      autoHideMs: 6000
+    });
+  }
+
   /* =========================================
-     SCREEN 3: DASHBOARD & PROGRESSIVE TABLET
+     SCREEN 3: DASHBOARD, SEQUENTIAL PODS & RESTORE
   ========================================= */
   function getCompletedPodCount() {
     return Object.values(state.podsCompleted).filter(Boolean).length;
@@ -306,77 +407,157 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tabletImg = document.getElementById('dashboard-tablet-img');
     const integrityBadge = document.getElementById('tablet-integrity-label');
-    const cosmoImg = document.getElementById('dashboard-cosmo-img');
-    const cosmoText = document.getElementById('dashboard-cosmo-text');
-    const quizBtn = document.getElementById('btn-open-quiz');
-    const quizHint = document.getElementById('quiz-gate-hint');
+    const statusDesc = document.getElementById('dashboard-status-desc');
+    const btnRestore = document.getElementById('btn-restore-tablet');
+    const btnOpenQuiz = document.getElementById('btn-open-quiz');
 
-    if (count === 0) {
+    if (state.tabletRestored) {
+      tabletImg.src = 'assets/images/astro-tablet-full.png';
+      integrityBadge.textContent = '100 PERCENT RESTORED';
+      integrityBadge.className = 'integrity-badge is-restored';
+      statusDesc.textContent = 'Astro-Tablet power is fully restored. Launch the Final Mission Quiz to earn your medal.';
+      btnRestore.classList.add('is-hidden');
+      btnOpenQuiz.classList.remove('is-hidden');
+    } else if (count === 0) {
       tabletImg.src = 'assets/images/astro-tablet-broken.png';
       integrityBadge.textContent = 'CRITICAL DAMAGE';
       integrityBadge.className = 'integrity-badge is-warning';
-      cosmoImg.src = 'assets/images/cosmo-thinking.png';
-      cosmoText.textContent = 'Three data cartridges knocked loose during the cosmic storm. Complete each science pod below to lock them back into place.';
+      statusDesc.textContent = 'Complete Pod 01 first, then unlock Pod 02 and Pod 03 in sequence.';
     } else if (count === 1) {
       tabletImg.src = 'assets/images/astro-tablet-step1.png';
       integrityBadge.textContent = '33 PERCENT RESTORED';
       integrityBadge.className = 'integrity-badge is-warning';
-      cosmoImg.src = 'assets/images/cosmo-welcome.png';
-      cosmoText.textContent = 'Great start, Cadet. One cartridge is locked in. Two more science pods remain.';
+      statusDesc.textContent = 'Slot 1 is docked. Pod 02 is now unlocked below.';
     } else if (count === 2) {
       tabletImg.src = 'assets/images/astro-tablet-step2.png';
       integrityBadge.textContent = '66 PERCENT RESTORED';
       integrityBadge.className = 'integrity-badge is-warning';
-      cosmoImg.src = 'assets/images/cosmo-welcome.png';
-      cosmoText.textContent = 'Two cartridges are online. Complete the final pod to restore full Astro-Tablet power.';
+      statusDesc.textContent = 'Slots 1 and 2 are docked. Pod 03 is now unlocked below.';
     } else {
-      tabletImg.src = 'assets/images/astro-tablet-full.png';
-      integrityBadge.textContent = '100 PERCENT RESTORED';
+      tabletImg.src = 'assets/images/astro-tablet-step2.png';
+      integrityBadge.textContent = 'READY TO RESTORE';
       integrityBadge.className = 'integrity-badge is-restored';
-      cosmoImg.src = 'assets/images/cosmo-celebrate.png';
-      cosmoText.textContent = 'All three cartridges are docked and glowing. Launch the Final Mission Quiz to earn your Master Badge.';
+      statusDesc.textContent = 'All three cartridges are in place. Press Restore Astro-Tablet below to power up the core.';
     }
 
     document.getElementById('slot-indicator-1').classList.toggle('is-docked', state.podsCompleted.shape);
     document.getElementById('slot-indicator-2').classList.toggle('is-docked', state.podsCompleted.layers);
     document.getElementById('slot-indicator-3').classList.toggle('is-docked', state.podsCompleted.orbit);
 
-    syncPodCardStatus('shape', 'pod-card-shape', 'pod-status-shape');
-    syncPodCardStatus('layers', 'pod-card-layers', 'pod-status-layers');
-    syncPodCardStatus('orbit', 'pod-card-orbit', 'pod-status-orbit');
+    if (!state.tabletRestored) {
+      btnRestore.disabled = count < 3;
+    }
 
-    const allDone = count === 3;
-    quizBtn.disabled = !allDone;
-    quizBtn.textContent = allDone ? 'START FINAL QUIZ' : 'LOCKED QUIZ';
-    quizHint.textContent = allDone
-      ? 'Score at least 4 out of 5 to claim your Earth Explorer Master Badge.'
-      : 'Restore all 3 cartridges to unlock the Final Mission Quiz.';
+    syncSequentialPods();
   }
 
-  function syncPodCardStatus(key, cardId, badgeId) {
-    const done = state.podsCompleted[key];
-    document.getElementById(cardId).classList.toggle('is-completed', done);
-    const badge = document.getElementById(badgeId);
-    badge.textContent = done ? 'CARTRIDGE RESTORED' : 'MISSING CARTRIDGE';
-    badge.className = `pod-badge ${done ? 'is-done' : 'is-pending'}`;
+  function syncSequentialPods() {
+    const p1Done = state.podsCompleted.shape;
+    document.getElementById('pod-card-shape').classList.toggle('is-completed', p1Done);
+    const b1 = document.getElementById('pod-status-shape');
+    b1.textContent = p1Done ? 'CARTRIDGE RESTORED' : 'READY TO LAUNCH';
+    b1.className = `pod-badge ${p1Done ? 'is-done' : 'is-pending'}`;
+    document.getElementById('btn-launch-shape').textContent = p1Done ? 'REVIEW POD 01' : 'ENTER POD 01';
+
+    const p2Unlocked = p1Done;
+    const p2Done = state.podsCompleted.layers;
+    const card2 = document.getElementById('pod-card-layers');
+    const b2 = document.getElementById('pod-status-layers');
+    const btn2 = document.getElementById('btn-launch-layers');
+
+    card2.classList.toggle('is-locked-pod', !p2Unlocked);
+    card2.classList.toggle('is-completed', p2Done);
+    btn2.disabled = !p2Unlocked;
+
+    if (!p2Unlocked) {
+      b2.textContent = 'LOCKED POD';
+      b2.className = 'pod-badge is-locked';
+      btn2.textContent = 'COMPLETE POD 01 FIRST';
+    } else {
+      b2.textContent = p2Done ? 'CARTRIDGE RESTORED' : 'UNLOCKED';
+      b2.className = `pod-badge ${p2Done ? 'is-done' : 'is-pending'}`;
+      btn2.textContent = p2Done ? 'REVIEW POD 02' : 'ENTER POD 02';
+    }
+
+    const p3Unlocked = p2Done;
+    const p3Done = state.podsCompleted.orbit;
+    const card3 = document.getElementById('pod-card-orbit');
+    const b3 = document.getElementById('pod-status-orbit');
+    const btn3 = document.getElementById('btn-launch-orbit');
+
+    card3.classList.toggle('is-locked-pod', !p3Unlocked);
+    card3.classList.toggle('is-completed', p3Done);
+    btn3.disabled = !p3Unlocked;
+
+    if (!p3Unlocked) {
+      b3.textContent = 'LOCKED POD';
+      b3.className = 'pod-badge is-locked';
+      btn3.textContent = 'COMPLETE POD 02 FIRST';
+    } else {
+      b3.textContent = p3Done ? 'CARTRIDGE RESTORED' : 'UNLOCKED';
+      b3.className = `pod-badge ${p3Done ? 'is-done' : 'is-pending'}`;
+      btn3.textContent = p3Done ? 'REVIEW POD 03' : 'ENTER POD 03';
+    }
   }
+
+  document.getElementById('btn-restore-tablet').addEventListener('click', () => {
+    state.tabletRestored = true;
+    window.soundFX.playSfx('cartridge');
+    setTimeout(() => window.soundFX.playSfx('success'), 350);
+
+    updateDashboardUI();
+    const tabletImg = document.getElementById('dashboard-tablet-img');
+    tabletImg.classList.remove('is-shaking');
+    void tabletImg.offsetWidth;
+    tabletImg.classList.add('is-shaking');
+
+    showCosmoSpeech({
+      pose: 'celebrate',
+      voiceKey: 'restored',
+      text: 'The Astro-Tablet is 100 percent restored! Click Start Final Quiz to earn your medal.',
+      autoHideMs: 7000,
+      playTyping: false
+    });
+  });
 
   document.querySelectorAll('.pod-launch-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.disabled) return;
       window.soundFX.playSfx('click');
       const targetScreen = btn.getAttribute('data-target');
       showScreen(targetScreen);
-      if (targetScreen === 'screen-pod-orbit') {
+
+      if (targetScreen === 'screen-pod-shape') {
+        showCosmoSpeech({
+          pose: 'welcome',
+          voiceKey: 'pod1Intro',
+          text: 'Open all three clue cards first to unlock the Earth model selector.',
+          autoHideMs: 5500
+        });
+      } else if (targetScreen === 'screen-pod-layers') {
+        showCosmoSpeech({
+          pose: 'welcome',
+          voiceKey: 'pod2Intro',
+          text: 'Drag each layer label onto the matching part of the Earth diagrams.',
+          autoHideMs: 5500
+        });
+      } else if (targetScreen === 'screen-pod-orbit') {
         positionEarthOnOrbit(state.podOrbit.angle);
+        showCosmoSpeech({
+          pose: 'welcome',
+          voiceKey: 'pod3Intro',
+          text: 'Notice how Earth\'s dark shadow always points directly away from the Sun.',
+          autoHideMs: 5500
+        });
       }
     });
   });
 
-  function completePodAndReturn(podKey) {
+  function completePodAndReturn(podKey, nextMessage, winVoiceKey) {
     if (!state.podsCompleted[podKey]) {
       state.podsCompleted[podKey] = true;
       window.soundFX.playSfx('cartridge');
-      setTimeout(() => window.soundFX.playSfx('success'), 420);
+      setTimeout(() => window.soundFX.playSfx('success'), 400);
     } else {
       window.soundFX.playSfx('click');
     }
@@ -384,15 +565,23 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       updateDashboardUI();
       showScreen('screen-dashboard');
+      showCosmoSpeech({
+        pose: 'celebrate',
+        voiceKey: winVoiceKey,
+        text: nextMessage,
+        autoHideMs: 6500,
+        playTyping: false
+      });
     }, 850);
   }
 
   /* =========================================
-     SCREEN 4: POD 1 - EARTH'S TRUE SHAPE
+     SCREEN 4: POD 1 - HIGH CONTRAST & GATED MODEL
   ========================================= */
   const btnChooseFlat = document.getElementById('btn-choose-flat');
   const btnChooseSphere = document.getElementById('btn-choose-sphere');
   const shapeFeedback = document.getElementById('shape-verdict-feedback');
+  const modelChoiceSection = document.getElementById('model-choice-section');
 
   document.querySelectorAll('.btn-inspect-clue').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -401,17 +590,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
       state.podShape.inspectedClues.add(clueKey);
       document.getElementById(`clue-text-${clueKey}`).textContent = clueDetails[clueKey];
-      btn.textContent = 'CLUE REVIEWED';
-      btn.closest('.evidence-card').classList.add('is-inspected');
+      document.getElementById(`clue-badge-${clueKey}`).textContent = 'CLUE OPENED';
+      btn.textContent = 'OPENED';
+
+      const card = btn.closest('.evidence-card');
+      card.classList.remove('is-unopened');
+      card.classList.add('is-opened');
 
       const total = state.podShape.inspectedClues.size;
-      document.getElementById('shape-evidence-counter').textContent = `${total} OF 3 CLUES INSPECTED`;
+      document.getElementById('shape-evidence-counter').textContent = `${total} OF 3 CLUES OPENED`;
 
       if (total === 3) {
         window.soundFX.playSfx('place');
-        btnChooseFlat.disabled = false;
-        btnChooseSphere.disabled = false;
-        shapeFeedback.textContent = 'All clues reviewed. Select the Earth model supported by your observations.';
+        modelChoiceSection.classList.remove('is-hidden');
+        setTimeout(() => {
+          modelChoiceSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 150);
+        showCosmoSpeech({
+          pose: 'thinking',
+          voiceKey: 'pod1Clues',
+          text: 'All three clues are open! Now select the proven Earth model below.',
+          autoHideMs: 5000
+        });
       }
     });
   });
@@ -426,60 +626,144 @@ document.addEventListener('DOMContentLoaded', () => {
 
   btnChooseSphere.addEventListener('click', () => {
     btnChooseSphere.classList.add('is-correct');
-    shapeFeedback.textContent = 'Confirmed. Every clue proves Earth is a round sphere. Cartridge 1 is locking into your Astro-Tablet.';
-    completePodAndReturn('shape');
+    shapeFeedback.textContent = 'Confirmed. Every clue proves Earth is a round sphere.';
+    completePodAndReturn(
+      'shape',
+      'Cartridge 1 is docked! Pod 02 is now unlocked on your dashboard.',
+      'pod1Win'
+    );
   });
 
   /* =========================================
-     SCREEN 5: POD 2 - LAYERS OF EARTH
+     SCREEN 5: POD 2 - DRAG AND DROP LAYERS
   ========================================= */
   const cutawayLitOverlay = document.getElementById('cutaway-lit-img');
   const btnCompleteLayers = document.getElementById('btn-complete-layers');
+  let activeDraggedChip = null;
 
-  document.querySelectorAll('.zone-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const group = btn.getAttribute('data-group');
-      const zone = btn.getAttribute('data-zone');
-      window.soundFX.playSfx('place');
+  function handleZoneMatch(group, zone, targetEl) {
+    const info = layerZoneDetails[group][zone];
+    window.soundFX.playSfx('place');
 
-      document.querySelectorAll(`.zone-btn[data-group="${group}"]`).forEach((b) => {
-        b.classList.remove('is-selected');
-      });
-      btn.classList.add('is-selected', 'is-scanned');
+    targetEl.classList.add('is-matched');
+    targetEl.innerHTML = `<span>${info.label}</span>`;
 
-      const info = layerZoneDetails[group][zone];
-      const readoutId = group === 'inner' ? 'inner-zone-readout' : 'outer-zone-readout';
-      const readoutBox = document.getElementById(readoutId);
-      readoutBox.innerHTML = `
-        <strong class="readout-title">${info.title}</strong>
-        <p class="data-text">${info.desc}</p>
-      `;
+    const chipEl = document.querySelector(`.drag-chip[data-group="${group}"][data-zone="${zone}"]`);
+    if (chipEl) {
+      chipEl.classList.add('is-placed');
+      chipEl.classList.remove('is-selected-chip');
+    }
+    state.podLayers.selectedChip = null;
 
-      if (group === 'inner') {
-        state.podLayers.scannedInner.add(zone);
-        if (state.podLayers.scannedInner.size === 4) {
-          cutawayLitOverlay.classList.add('is-visible');
-        }
-      } else {
-        state.podLayers.scannedOuter.add(zone);
+    const readoutId = group === 'inner' ? 'inner-zone-readout' : 'outer-zone-readout';
+    document.getElementById(readoutId).innerHTML = `
+      <strong class="readout-title">${info.title}</strong>
+      <p class="data-text">${info.desc}</p>
+    `;
+
+    if (group === 'inner') {
+      state.podLayers.matchedInner.add(zone);
+      if (state.podLayers.matchedInner.size === 4) {
+        cutawayLitOverlay.classList.add('is-visible');
       }
+    } else {
+      state.podLayers.matchedOuter.add(zone);
+    }
 
-      const totalScanned = state.podLayers.scannedInner.size + state.podLayers.scannedOuter.size;
-      document.getElementById('layers-progress-pill').textContent = `${totalScanned} OF 8 ZONES SCANNED`;
+    const totalMatched = state.podLayers.matchedInner.size + state.podLayers.matchedOuter.size;
+    document.getElementById('layers-progress-pill').textContent = `${totalMatched} OF 8 ZONES MATCHED`;
 
-      if (totalScanned === 8) {
-        btnCompleteLayers.disabled = false;
-        document.getElementById('layers-complete-hint').textContent = 'All 8 Earth zones scanned. Restore Cartridge 2 to your Astro-Tablet.';
+    if (totalMatched === 8) {
+      btnCompleteLayers.disabled = false;
+      document.getElementById('layers-complete-hint').textContent = 'All 8 layers matched accurately. Restore Cartridge 2 to your Astro-Tablet.';
+      showCosmoSpeech({
+        pose: 'celebrate',
+        voiceKey: 'pod2Ready',
+        text: 'Every layer and sphere is mapped! Press Restore Cartridge 2 below.',
+        autoHideMs: 5500,
+        playTyping: false
+      });
+    }
+  }
+
+  document.querySelectorAll('.drag-chip').forEach((chip) => {
+    chip.addEventListener('dragstart', (e) => {
+      activeDraggedChip = chip;
+      window.soundFX.playSfx('grab');
+      e.dataTransfer.setData('text/plain', `${chip.dataset.group}:${chip.dataset.zone}`);
+    });
+
+    chip.addEventListener('dragend', () => {
+      activeDraggedChip = null;
+    });
+
+    chip.addEventListener('click', () => {
+      window.soundFX.playSfx('grab');
+      document.querySelectorAll('.drag-chip').forEach((c) => c.classList.remove('is-selected-chip'));
+      chip.classList.add('is-selected-chip');
+      state.podLayers.selectedChip = chip;
+    });
+  });
+
+  document.querySelectorAll('.drop-target').forEach((target) => {
+    target.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (!target.classList.contains('is-matched')) {
+        target.classList.add('is-drag-over');
+      }
+    });
+
+    target.addEventListener('dragleave', () => {
+      target.classList.remove('is-drag-over');
+    });
+
+    target.addEventListener('drop', (e) => {
+      e.preventDefault();
+      target.classList.remove('is-drag-over');
+      if (target.classList.contains('is-matched')) return;
+
+      const raw = e.dataTransfer.getData('text/plain');
+      const [dragGroup, dragZone] = raw ? raw.split(':') : [
+        activeDraggedChip?.dataset.group,
+        activeDraggedChip?.dataset.zone
+      ];
+
+      if (dragGroup === target.dataset.group && dragZone === target.dataset.zone) {
+        handleZoneMatch(dragGroup, dragZone, target);
+      } else {
+        window.soundFX.playSfx('wrong');
+        target.classList.remove('is-shaking');
+        void target.offsetWidth;
+        target.classList.add('is-shaking');
+      }
+    });
+
+    target.addEventListener('click', () => {
+      if (target.classList.contains('is-matched') || !state.podLayers.selectedChip) return;
+      const dragGroup = state.podLayers.selectedChip.dataset.group;
+      const dragZone = state.podLayers.selectedChip.dataset.zone;
+
+      if (dragGroup === target.dataset.group && dragZone === target.dataset.zone) {
+        handleZoneMatch(dragGroup, dragZone, target);
+      } else {
+        window.soundFX.playSfx('wrong');
+        target.classList.remove('is-shaking');
+        void target.offsetWidth;
+        target.classList.add('is-shaking');
       }
     });
   });
 
   btnCompleteLayers.addEventListener('click', () => {
-    completePodAndReturn('layers');
+    completePodAndReturn(
+      'layers',
+      'Cartridge 2 is docked! Pod 03 is now unlocked on your dashboard.',
+      'pod2Win'
+    );
   });
 
   /* =========================================
-     SCREEN 6: POD 3 - SUN, EARTH AND ORBIT
+     SCREEN 6: POD 3 - SUN-TRACKING ORBIT & SHADOW
   ========================================= */
   const orbitStage = document.getElementById('orbit-stage');
   const earthCarrier = document.getElementById('orbit-earth-carrier');
@@ -495,15 +779,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const width = rect.width || 600;
     const height = rect.height || 375;
 
+    const centerX = width / 2;
+    const centerY = height / 2;
     const rad = (deg * Math.PI) / 180;
     const rx = width * 0.39;
     const ry = height * 0.35;
 
-    const x = width / 2 + rx * Math.cos(rad);
-    const y = height / 2 + ry * Math.sin(rad);
+    const x = centerX + rx * Math.cos(rad);
+    const y = centerY + ry * Math.sin(rad);
 
     earthCarrier.style.left = `${x}px`;
     earthCarrier.style.top = `${y}px`;
+
+    const dx = x - centerX;
+    const dy = y - centerY;
+    const shadowAngleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+    nightShade.style.transform = `rotate(${shadowAngleDeg}deg)`;
 
     const dayNumber = Math.max(1, Math.round((deg / 360) * 365) || 1);
     orbitDayCounter.textContent = `DAY ${dayNumber} OF 365`;
@@ -525,11 +816,10 @@ document.addEventListener('DOMContentLoaded', () => {
     state.podOrbit.rotationTested = true;
 
     orbitEarthImg.classList.toggle('is-spinning', state.podOrbit.isSpinning);
-    nightShade.classList.toggle('is-hidden', !state.podOrbit.isSpinning);
     btnToggleRotation.textContent = state.podOrbit.isSpinning ? 'PAUSE DAY AND NIGHT SPIN' : 'TEST DAY AND NIGHT SPIN';
 
     document.getElementById('telemetry-title').textContent = '24-HOUR AXIAL ROTATION ACTIVE';
-    document.getElementById('telemetry-desc').textContent = 'As Earth rotates, the side facing the Sun experiences daytime while the shaded side experiences night.';
+    document.getElementById('telemetry-desc').textContent = 'As Earth rotates, the side facing the central Sun experiences daytime while the shadow side points away.';
 
     updateOrbitCheckpointCount();
   });
@@ -562,7 +852,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnCompleteOrbit.addEventListener('click', () => {
-    completePodAndReturn('orbit');
+    completePodAndReturn(
+      'orbit',
+      'All three cartridges are docked! Press Restore Astro-Tablet below the slots.',
+      'pod3Win'
+    );
   });
 
   window.addEventListener('resize', () => {
@@ -572,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* =========================================
-     SCREEN 7: FINAL 5-QUESTION QUIZ & BADGE
+     SCREEN 7: FINAL 5-QUESTION QUIZ, RECAP & BADGE
   ========================================= */
   const quizActiveBox = document.getElementById('quiz-active-box');
   const quizResultBox = document.getElementById('quiz-result-box');
@@ -658,41 +952,58 @@ document.addEventListener('DOMContentLoaded', () => {
     quizResultBox.classList.remove('is-hidden');
 
     const passed = state.quiz.score >= 4;
-    const resultCosmo = document.getElementById('quiz-result-cosmo');
     const resultTitle = document.getElementById('quiz-result-title');
     const resultMessage = document.getElementById('quiz-result-message');
     const btnViewBadge = document.getElementById('btn-view-badge');
+    const summaryBox = document.getElementById('quiz-learning-summary');
 
     document.getElementById('quiz-score-summary').textContent = `SCORE ${state.quiz.score} OF ${quizQuestions.length}`;
 
     if (passed) {
       window.soundFX.playSfx('success');
-      resultCosmo.src = 'assets/images/cosmo-celebrate.png';
       resultTitle.textContent = 'MISSION ACCOMPLISHED';
-      resultMessage.textContent = 'Outstanding work, Cadet. You passed the evaluation and earned the Earth Explorer Master Badge.';
+      resultMessage.textContent = 'Review your expedition discoveries below before claiming your official medal.';
+      summaryBox.classList.remove('is-hidden');
       btnViewBadge.classList.remove('is-hidden');
+      showCosmoSpeech({
+        pose: 'celebrate',
+        voiceKey: 'quizPass',
+        text: 'Mission accomplished, Cadet! Review what you discovered and claim your medal.',
+        autoHideMs: 6500,
+        playTyping: false
+      });
     } else {
       window.soundFX.playSfx('wrong');
-      resultCosmo.src = 'assets/images/cosmo-thinking.png';
       resultTitle.textContent = 'ALMOST THERE CADET';
-      resultMessage.textContent = 'You need at least 4 correct answers to earn your badge. Review the science pods or try the quiz again.';
+      resultMessage.textContent = 'You need at least 4 correct answers to unlock the mission summary and medal. Try again.';
+      summaryBox.classList.add('is-hidden');
       btnViewBadge.classList.add('is-hidden');
+      showCosmoSpeech({
+        pose: 'thinking',
+        voiceKey: 'quizFail',
+        text: 'Almost there, Cadet! Review your notes and try the quiz one more time.',
+        autoHideMs: 6500,
+        playTyping: false
+      });
     }
   }
 
   document.getElementById('btn-open-quiz').addEventListener('click', () => {
     window.soundFX.playSfx('click');
+    hideCosmoSpeech();
     showScreen('screen-quiz');
     startQuiz();
   });
 
   document.getElementById('btn-retry-quiz').addEventListener('click', () => {
     window.soundFX.playSfx('click');
+    hideCosmoSpeech();
     startQuiz();
   });
 
   document.getElementById('btn-result-dashboard').addEventListener('click', () => {
     window.soundFX.playSfx('click');
+    hideCosmoSpeech();
     updateDashboardUI();
     showScreen('screen-dashboard');
   });
@@ -704,6 +1015,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-view-badge').addEventListener('click', () => {
     window.soundFX.playSfx('success');
+    hideCosmoSpeech();
     badgeModal.classList.remove('is-hidden');
   });
 
