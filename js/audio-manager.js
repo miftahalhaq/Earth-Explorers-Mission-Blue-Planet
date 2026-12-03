@@ -66,22 +66,22 @@ class SoundController {
     };
 
     const voiceFileMap = {
-      start: "assets/audio/voice/cosmo-start.mp3",
-      intro1: "assets/audio/voice/cosmo-intro-1.mp3",
-      intro2: "assets/audio/voice/cosmo-intro-2.mp3",
-      intro3: "assets/audio/voice/cosmo-intro-3.mp3",
-      dashStart: "assets/audio/voice/cosmo-dash-start.mp3",
-      pod1Intro: "assets/audio/voice/cosmo-pod1-intro.mp3",
-      pod1Clues: "assets/audio/voice/cosmo-pod1-clues.mp3",
-      pod1Win: "assets/audio/voice/cosmo-pod1-win.mp3",
-      pod2Intro: "assets/audio/voice/cosmo-pod2-intro.mp3",
-      pod2Ready: "assets/audio/voice/cosmo-pod2-ready.mp3",
-      pod2Win: "assets/audio/voice/cosmo-pod2-win.mp3",
-      pod3Intro: "assets/audio/voice/cosmo-pod3-intro.mp3",
-      pod3Win: "assets/audio/voice/cosmo-pod3-win.mp3",
-      restored: "assets/audio/voice/cosmo-restored.mp3",
-      quizPass: "assets/audio/voice/cosmo-quiz-pass.mp3",
-      quizFail: "assets/audio/voice/cosmo-quiz-fail.mp3",
+      start: "assets/audio/voice/cosmo-start.wav",
+      intro1: "assets/audio/voice/cosmo-intro-1.wav",
+      intro2: "assets/audio/voice/cosmo-intro-2.wav",
+      intro3: "assets/audio/voice/cosmo-intro-3.wav",
+      dashStart: "assets/audio/voice/cosmo-dash-start.wav",
+      pod1Intro: "assets/audio/voice/cosmo-pod1-intro.wav",
+      pod1Clues: "assets/audio/voice/cosmo-pod1-clues.wav",
+      pod1Win: "assets/audio/voice/cosmo-pod1-win.wav",
+      pod2Intro: "assets/audio/voice/cosmo-pod2-intro.wav",
+      pod2Ready: "assets/audio/voice/cosmo-pod2-ready.wav",
+      pod2Win: "assets/audio/voice/cosmo-pod2-win.wav",
+      pod3Intro: "assets/audio/voice/cosmo-pod3-intro.wav",
+      pod3Win: "assets/audio/voice/cosmo-pod3-win.wav",
+      restored: "assets/audio/voice/cosmo-restored.wav",
+      quizPass: "assets/audio/voice/cosmo-quiz-pass.wav",
+      quizFail: "assets/audio/voice/cosmo-quiz-fail.wav",
     };
 
     this.voiceLines = {};
