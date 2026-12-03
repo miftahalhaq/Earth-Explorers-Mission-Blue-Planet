@@ -1,0 +1,7 @@
+0.000	5.190	Line_01_Title_Screen_Welcome
+8.190	14.500	Line_02_Lab_Introduction
+17.500	24.850	Line_03_Cosmic_Storm_Alert
+27.850	35.410	Line_04_Mission_Objective
+38.410	43.680	Line_05_Pod_01_Launch
+46.680	51.710	Line_07_Earth_Model_Selector
+54.710	60.120	Line_13_All_Cartridges_Docked
