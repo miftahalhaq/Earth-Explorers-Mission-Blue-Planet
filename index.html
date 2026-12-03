@@ -15,51 +15,85 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <!-- PORTRAIT ORIENTATION WARNING OVERLAY -->
+    <!-- PORTRAIT ORIENTATION LOCK OVERLAY -->
     <div id="portrait-lock-overlay" class="portrait-lock-overlay" role="alert">
       <div class="paper-card portrait-lock-card">
         <span class="section-tag">DISPLAY ORIENTATION</span>
         <h2 class="panel-title">ROTATE TO LANDSCAPE</h2>
         <p class="narrative-text">
-          Please turn your screen sideways into landscape mode to launch the
+          Please turn your device sideways into landscape mode to launch the
           Astro-Tablet simulation.
         </p>
       </div>
     </div>
 
-    <!-- 16:9 ROUNDED VIEWPORT FRAME -->
+    <!-- ADAPTIVE LANDSCAPE FRAME -->
     <div class="viewport-frame">
-      <!-- Persistent Backdrops Inside Frame -->
+      <!-- Persistent Dynamic Backdrop -->
       <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
 
-      <!-- Floating Audio Controls Inside Frame -->
-      <div class="audio-hud" role="group" aria-label="Audio controls">
-        <button id="btn-toggle-bgm" class="audio-btn is-active" type="button">
-          MUSIC ON
-        </button>
-        <button id="btn-toggle-mute" class="audio-btn is-active" type="button">
-          SOUND ON
-        </button>
-      </div>
+      <!-- INTEGRATED TOP COMMAND & COSMO INSTRUCTION BAR (NO OVERLAY) -->
+      <header id="mission-header" class="mission-header">
+        <div class="header-top-row">
+          <div class="header-left-group">
+            <button
+              id="btn-nav-dashboard"
+              class="btn-secondary btn-small is-hidden"
+              type="button"
+            >
+              MISSION CONTROL
+            </button>
+            <div id="topbar-status-group" class="topbar-status is-hidden">
+              <span class="status-label">ASTRO-TABLET</span>
+              <span id="topbar-cartridge-count" class="status-pill"
+                >0 OF 3 CARTRIDGES</span
+              >
+            </div>
+          </div>
 
-      <!-- Top Navigation Bar -->
-      <header id="mission-topbar" class="mission-topbar is-hidden">
-        <button
-          id="btn-nav-dashboard"
-          class="btn-secondary btn-small"
-          type="button"
+          <div class="audio-hud" role="group" aria-label="Audio controls">
+            <button
+              id="btn-toggle-bgm"
+              class="audio-btn is-active"
+              type="button"
+            >
+              MUSIC ON
+            </button>
+            <button
+              id="btn-toggle-mute"
+              class="audio-btn is-active"
+              type="button"
+            >
+              SOUND ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Integrated Cosmo Instruction Strip -->
+        <div
+          id="cosmo-instruction-strip"
+          class="cosmo-instruction-strip is-hidden"
+          aria-live="polite"
         >
-          MISSION CONTROL
-        </button>
-        <div class="topbar-status">
-          <span class="status-label">ASTRO-TABLET</span>
-          <span id="topbar-cartridge-count" class="status-pill"
-            >0 OF 3 CARTRIDGES</span
-          >
+          <div class="cosmo-avatar-frame">
+            <img
+              id="cosmo-strip-img"
+              src="assets/images/cosmo-welcome.png"
+              alt="Commander Cosmo"
+              class="cosmo-strip-img"
+            />
+          </div>
+          <div class="cosmo-strip-content">
+            <span class="speaker-badge">COMMANDER COSMO</span>
+            <p id="cosmo-strip-text" class="narrative-text cosmo-strip-text">
+              Welcome aboard, Cadet! Press Start Mission to begin our Earth
+              expedition.
+            </p>
+          </div>
         </div>
       </header>
 
-      <!-- Scrollable Screen Container Inside 16:9 Frame -->
+      <!-- SCROLLABLE WORKSPACE AREA BELOW HEADER -->
       <main id="app" class="frame-scroll-area">
         <!-- SCREEN 1: START HOMEPAGE -->
         <section id="screen-start" class="screen screen-start is-active">
@@ -69,6 +103,11 @@
                 src="assets/images/astro-tablet-full.png"
                 alt="Astro-Tablet Device"
                 class="hero-tablet float-slow"
+              />
+              <img
+                src="assets/images/cosmo-welcome.png"
+                alt="Commander Cosmo"
+                class="hero-cosmo float-delayed"
               />
             </div>
 
@@ -96,11 +135,16 @@
         <section id="screen-intro" class="screen screen-intro">
           <div id="storm-flash" class="storm-flash"></div>
 
-          <button id="btn-skip-intro" class="btn-skip" type="button">
-            SKIP INTRO
-          </button>
-
           <div class="intro-stage">
+            <div class="intro-top-actions">
+              <span id="intro-step-indicator" class="step-pill"
+                >STEP 1 OF 3</span
+              >
+              <button id="btn-skip-intro" class="btn-skip" type="button">
+                SKIP INTRO
+              </button>
+            </div>
+
             <div class="intro-visual-frame">
               <img
                 id="intro-tablet-img"
@@ -111,12 +155,6 @@
             </div>
 
             <div class="paper-card intro-dialogue-card">
-              <div class="dialogue-header">
-                <span class="speaker-badge">ORBITAL LOG</span>
-                <span id="intro-step-indicator" class="step-pill"
-                  >STEP 1 OF 3</span
-                >
-              </div>
               <p id="intro-narration-text" class="narrative-text dialogue-body">
                 Welcome to the Orbital Science Lab. Our Astro-Tablet keeps every
                 Earth sensor online.
@@ -159,8 +197,8 @@
 
                 <div class="diagnostics-controls-col">
                   <p id="dashboard-status-desc" class="narrative-text">
-                    Complete each science pod in order to recover the three
-                    missing data cartridges.
+                    Complete Pod 01 first, then unlock Pod 02 and Pod 03 in
+                    sequence.
                   </p>
 
                   <div class="cartridge-slots-row">
@@ -430,7 +468,7 @@
           </div>
         </section>
 
-        <!-- SCREEN 5: POD 2 - DRAG AND DROP LAYERS OF EARTH -->
+        <!-- SCREEN 5: POD 2 - NON-OVERLAPPING DRAG AND DROP WITH DASHED LEADER LINES -->
         <section id="screen-pod-layers" class="screen screen-pod">
           <div class="pod-workspace">
             <div class="pod-header-banner paper-card">
@@ -446,53 +484,77 @@
             <div class="layers-dual-grid">
               <!-- Left: Interior Cutaway Drag & Drop -->
               <div class="paper-card scanner-card">
-                <h3 class="sub-heading">PART A DRAG INTERIOR LAYER NAMES</h3>
-                <div class="cutaway-stage" id="inner-drop-stage">
-                  <img
-                    id="cutaway-base-img"
-                    src="assets/images/cutaway-base.png"
-                    alt="Unlit Earth Cutaway"
-                    class="cutaway-img"
-                  />
-                  <img
-                    id="cutaway-lit-img"
-                    src="assets/images/cutaway-lit.png"
-                    alt="Illuminated Earth Layers"
-                    class="cutaway-img cutaway-lit-overlay"
-                  />
+                <h3 class="sub-heading">PART A INTERIOR LAYERS</h3>
 
-                  <!-- Drop Zones Positioned on Cutaway Layers -->
-                  <div
-                    class="drop-target"
-                    data-group="inner"
-                    data-zone="crust"
-                    style="top: 13%; left: 61%"
-                  >
-                    <span>DROP CRUST</span>
+                <div class="diagram-arena" id="inner-arena">
+                  <svg
+                    class="leader-lines-svg"
+                    id="inner-leader-svg"
+                    aria-hidden="true"
+                  ></svg>
+
+                  <!-- Left Outer Drop Zones -->
+                  <div class="drop-col drop-col-left">
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="crust"
+                      data-side="left"
+                      data-pin-x="0.33"
+                      data-pin-y="0.22"
+                    >
+                      <span>DROP LAYER 1</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="mantle"
+                      data-side="left"
+                      data-pin-x="0.35"
+                      data-pin-y="0.60"
+                    >
+                      <span>DROP LAYER 2</span>
+                    </div>
                   </div>
-                  <div
-                    class="drop-target"
-                    data-group="inner"
-                    data-zone="mantle"
-                    style="top: 29%; left: 69%"
-                  >
-                    <span>DROP MANTLE</span>
+
+                  <!-- Center Diagram Image -->
+                  <div class="diagram-center-box" id="inner-diagram-box">
+                    <img
+                      id="cutaway-base-img"
+                      src="assets/images/cutaway-base.png"
+                      alt="Unlit Earth Cutaway"
+                      class="diagram-asset-img"
+                    />
+                    <img
+                      id="cutaway-lit-img"
+                      src="assets/images/cutaway-lit.png"
+                      alt="Illuminated Earth Layers"
+                      class="diagram-asset-img cutaway-lit-overlay"
+                    />
                   </div>
-                  <div
-                    class="drop-target"
-                    data-group="inner"
-                    data-zone="outerCore"
-                    style="top: 52%; left: 64%"
-                  >
-                    <span>DROP OUTER CORE</span>
-                  </div>
-                  <div
-                    class="drop-target"
-                    data-group="inner"
-                    data-zone="innerCore"
-                    style="top: 50%; left: 48%"
-                  >
-                    <span>DROP INNER CORE</span>
+
+                  <!-- Right Outer Drop Zones -->
+                  <div class="drop-col drop-col-right">
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="outerCore"
+                      data-side="right"
+                      data-pin-x="0.58"
+                      data-pin-y="0.41"
+                    >
+                      <span>DROP LAYER 3</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="innerCore"
+                      data-side="right"
+                      data-pin-x="0.50"
+                      data-pin-y="0.52"
+                    >
+                      <span>DROP LAYER 4</span>
+                    </div>
                   </div>
                 </div>
 
@@ -535,54 +597,77 @@
                 <div id="inner-zone-readout" class="readout-box">
                   <strong class="readout-title">INTERIOR SCANNER READY</strong>
                   <p class="data-text">
-                    Drag each layer chip onto its matching ring on the Earth
-                    cutaway.
+                    Drag each layer chip onto the matching dashed pointer box.
                   </p>
                 </div>
               </div>
 
               <!-- Right: Outer Spheres Drag & Drop -->
               <div class="paper-card scanner-card">
-                <h3 class="sub-heading">PART B DRAG OUTER SPHERE NAMES</h3>
-                <div class="diorama-stage" id="outer-drop-stage">
-                  <img
-                    src="assets/images/outer-diorama.png"
-                    alt="Earth Surface Spheres Diorama"
-                    class="diorama-img"
-                  />
+                <h3 class="sub-heading">PART B OUTER SURFACE SPHERES</h3>
 
-                  <!-- Drop Zones Positioned on Diorama Regions -->
-                  <div
-                    class="drop-target"
-                    data-group="outer"
-                    data-zone="atmosphere"
-                    style="top: 16%; left: 48%"
-                  >
-                    <span>DROP SKY ZONE</span>
+                <div class="diagram-arena" id="outer-arena">
+                  <svg
+                    class="leader-lines-svg"
+                    id="outer-leader-svg"
+                    aria-hidden="true"
+                  ></svg>
+
+                  <!-- Left Outer Drop Zones -->
+                  <div class="drop-col drop-col-left">
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="atmosphere"
+                      data-side="left"
+                      data-pin-x="0.38"
+                      data-pin-y="0.18"
+                    >
+                      <span>DROP SKY ZONE</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="lithosphere"
+                      data-side="left"
+                      data-pin-x="0.30"
+                      data-pin-y="0.56"
+                    >
+                      <span>DROP ROCK ZONE</span>
+                    </div>
                   </div>
-                  <div
-                    class="drop-target"
-                    data-group="outer"
-                    data-zone="lithosphere"
-                    style="top: 52%; left: 26%"
-                  >
-                    <span>DROP ROCK ZONE</span>
+
+                  <!-- Center Diagram Image -->
+                  <div class="diagram-center-box" id="outer-diagram-box">
+                    <img
+                      src="assets/images/outer-diorama.png"
+                      alt="Earth Surface Spheres Diorama"
+                      class="diagram-asset-img"
+                    />
                   </div>
-                  <div
-                    class="drop-target"
-                    data-group="outer"
-                    data-zone="biosphere"
-                    style="top: 38%; left: 64%"
-                  >
-                    <span>DROP LIFE ZONE</span>
-                  </div>
-                  <div
-                    class="drop-target"
-                    data-group="outer"
-                    data-zone="hydrosphere"
-                    style="top: 72%; left: 66%"
-                  >
-                    <span>DROP WATER ZONE</span>
+
+                  <!-- Right Outer Drop Zones -->
+                  <div class="drop-col drop-col-right">
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="biosphere"
+                      data-side="right"
+                      data-pin-x="0.64"
+                      data-pin-y="0.42"
+                    >
+                      <span>DROP LIFE ZONE</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="hydrosphere"
+                      data-side="right"
+                      data-pin-x="0.62"
+                      data-pin-y="0.74"
+                    >
+                      <span>DROP WATER ZONE</span>
+                    </div>
                   </div>
                 </div>
 
@@ -625,8 +710,7 @@
                 <div id="outer-zone-readout" class="readout-box">
                   <strong class="readout-title">SURFACE SCANNER READY</strong>
                   <p class="data-text">
-                    Drag each sphere chip onto air, mountains, forest life, or
-                    ocean water.
+                    Drag each sphere chip onto the matching dashed pointer box.
                   </p>
                 </div>
               </div>
@@ -696,7 +780,6 @@
                       alt="Tilted Earth Globe"
                       class="orbit-earth-img"
                     />
-                    <!-- Dynamic Shadow Always Facing Away From Central Sun -->
                     <div id="earth-night-shade" class="earth-night-shade"></div>
                   </div>
                 </div>
@@ -903,32 +986,6 @@
           </div>
         </section>
       </main>
-
-      <!-- LARGE POP-IN / SLIDE-OUT COSMO CHARACTER PRESENTER -->
-      <aside id="cosmo-presenter" class="cosmo-presenter" aria-live="polite">
-        <div class="paper-card cosmo-speech-bubble">
-          <div class="cosmo-bubble-header">
-            <span class="speaker-badge">COMMANDER COSMO</span>
-            <button
-              id="btn-dismiss-cosmo"
-              class="btn-cosmo-close"
-              type="button"
-            >
-              GOT IT
-            </button>
-          </div>
-          <p id="cosmo-speech-text" class="narrative-text">
-            Welcome aboard, Cadet. Press Start Mission to begin our Earth
-            expedition.
-          </p>
-        </div>
-        <img
-          id="cosmo-presenter-img"
-          src="assets/images/cosmo-welcome.png"
-          alt="Commander Cosmo"
-          class="cosmo-presenter-img"
-        />
-      </aside>
 
       <!-- MASTER BADGE MODAL (CLEAN ARTWORK WITHOUT OVERLAID TEXT) -->
       <div
