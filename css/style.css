@@ -140,7 +140,7 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
 }
 
 /* =========================================
-   INTEGRATED TOP BAR, SETTINGS & COSMO STRIP
+   INTEGRATED TOP BAR & ENLARGED COSMO STRIP
 ========================================= */
 .mission-header {
   position: relative;
@@ -182,54 +182,17 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
   color: var(--accent-teal);
 }
 
-.settings-wrapper {
-  position: relative;
-}
-
 .settings-trigger-btn {
   border-color: var(--accent-amber);
-}
-
-.settings-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 285px;
-  z-index: 1250;
-  padding: 14px 16px;
-  border: 2px solid var(--accent-teal);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.settings-popover-header {
-  border-bottom: 1px solid rgba(250, 248, 245, 0.14);
-  padding-bottom: 6px;
-}
-
-.setting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.setting-label {
-  font-family: var(--font-narrative);
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.6px;
-  color: var(--paper-ivory);
 }
 
 .audio-btn {
   font-family: var(--font-narrative);
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   letter-spacing: 0.8px;
-  padding: 6px 12px;
-  min-width: 92px;
+  padding: 7px 14px;
+  min-width: 96px;
   text-align: center;
   border: 2px solid var(--accent-teal);
   border-radius: 10px;
@@ -256,26 +219,30 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
   background-color: #131a30;
 }
 
-/* Integrated Cosmo Instruction Strip */
+/* Integrated Enlarged Cosmo Instruction Strip */
 .cosmo-instruction-strip {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   background: linear-gradient(
     90deg,
     rgba(28, 37, 65, 0.96) 0%,
     rgba(20, 29, 54, 0.92) 100%
   );
   border: 2px solid rgba(244, 162, 97, 0.55);
-  border-radius: 14px;
-  padding: 8px 14px;
+  border-radius: 16px;
+  padding: 8px 16px;
 }
 
 .cosmo-avatar-frame {
-  width: clamp(46px, 6.2vh, 60px);
-  height: clamp(46px, 6.2vh, 60px);
-  border-radius: 12px;
-  background: rgba(11, 19, 43, 0.75);
+  width: clamp(78px, 11vh, 100px);
+  height: clamp(78px, 11vh, 100px);
+  border-radius: 14px;
+  background: radial-gradient(
+    circle at center,
+    rgba(91, 192, 190, 0.2) 0%,
+    rgba(11, 19, 43, 0.88) 100%
+  );
   border: 2px solid var(--accent-teal);
   display: flex;
   align-items: center;
@@ -285,21 +252,21 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
 }
 
 .cosmo-strip-img {
-  width: 92%;
-  height: 92%;
+  width: 96%;
+  height: 96%;
   object-fit: contain;
 }
 
 .cosmo-strip-content {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .cosmo-strip-text {
-  font-size: clamp(0.9rem, 1.4vw, 1.04rem);
-  line-height: 1.38;
+  font-size: clamp(0.94rem, 1.45vw, 1.08rem);
+  line-height: 1.4;
 }
 
 @keyframes cosmoPulse {
@@ -307,7 +274,7 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
     transform: scale(1);
   }
   40% {
-    transform: scale(1.012);
+    transform: scale(1.01);
     border-color: var(--accent-gold);
   }
   100% {
@@ -317,6 +284,77 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
 
 .cosmo-instruction-strip.is-updating {
   animation: cosmoPulse 0.45s ease;
+}
+
+/* =========================================
+   CENTERED MODALS WITH BLURRED BACKDROP
+========================================= */
+.centered-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  background: rgba(5, 8, 20, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.settings-modal-card {
+  width: 100%;
+  max-width: 440px;
+  border: 2px solid var(--accent-teal);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-top-header {
+  border-bottom: 1px solid rgba(250, 248, 245, 0.14);
+  padding-bottom: 10px;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(11, 19, 43, 0.65);
+  border: 1px solid rgba(91, 192, 190, 0.2);
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-label {
+  font-family: var(--font-narrative);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.6px;
+  color: var(--paper-ivory);
+}
+
+.setting-hint {
+  font-family: var(--font-data);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.btn-full-width {
+  width: 100%;
 }
 
 /* =========================================
@@ -633,9 +671,9 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
 
 .hero-cosmo {
   position: absolute;
-  bottom: -4px;
-  right: 2%;
-  width: clamp(155px, 18vw, 225px);
+  bottom: -6px;
+  right: 0;
+  width: clamp(185px, 21vw, 260px);
   filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6));
 }
 
@@ -1511,18 +1549,6 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
   margin-top: 6px;
 }
 
-.badge-modal {
-  position: absolute;
-  inset: 0;
-  z-index: 1500;
-  background: rgba(7, 12, 28, 0.86);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-}
-
 .badge-modal-card {
   max-width: 440px;
   width: 100%;
@@ -1576,8 +1602,8 @@ body.reduce-motion .cosmo-instruction-strip.is-updating {
   }
 
   .cosmo-avatar-frame {
-    width: 38px;
-    height: 38px;
+    width: 54px;
+    height: 54px;
   }
 
   .screen {

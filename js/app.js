@@ -231,10 +231,11 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   /* =========================================
-     SETTINGS & ACCESSIBILITY INITIALIZATION
+     CENTERED SETTINGS MODAL & ACCESSIBILITY
   ========================================= */
   const btnSettings = document.getElementById("btn-toggle-settings");
-  const settingsPopover = document.getElementById("settings-popover");
+  const settingsModal = document.getElementById("settings-modal");
+  const btnCloseSettings = document.getElementById("btn-close-settings");
   const btnMute = document.getElementById("btn-toggle-mute");
   const btnBgm = document.getElementById("btn-toggle-bgm");
   const btnTextSize = document.getElementById("btn-toggle-textsize");
@@ -264,25 +265,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function openSettingsModal() {
+    window.soundFX.playSfx("click");
+    settingsModal.classList.remove("is-hidden");
+  }
+
+  function closeSettingsModal() {
+    window.soundFX.playSfx("click");
+    settingsModal.classList.add("is-hidden");
+  }
+
   syncSettingsUI();
   window.soundFX.playBgm("lobby");
 
-  btnSettings.addEventListener("click", (e) => {
-    e.stopPropagation();
-    window.soundFX.playSfx("click");
-    const isOpening = settingsPopover.classList.contains("is-hidden");
-    settingsPopover.classList.toggle("is-hidden", !isOpening);
-    btnSettings.setAttribute("aria-expanded", String(isOpening));
+  btnSettings.addEventListener("click", openSettingsModal);
+  btnCloseSettings.addEventListener("click", closeSettingsModal);
+
+  settingsModal.addEventListener("click", (e) => {
+    if (e.target === settingsModal) {
+      closeSettingsModal();
+    }
   });
 
-  document.addEventListener("click", (e) => {
-    if (
-      !settingsPopover.classList.contains("is-hidden") &&
-      !settingsPopover.contains(e.target) &&
-      e.target !== btnSettings
-    ) {
-      settingsPopover.classList.add("is-hidden");
-      btnSettings.setAttribute("aria-expanded", "false");
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !settingsModal.classList.contains("is-hidden")) {
+      closeSettingsModal();
     }
   });
 

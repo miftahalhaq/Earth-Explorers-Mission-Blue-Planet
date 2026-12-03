@@ -32,7 +32,7 @@
       <!-- Persistent Dynamic Backdrop -->
       <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
 
-      <!-- INTEGRATED TOP COMMAND & COSMO INSTRUCTION BAR (NO OVERLAY) -->
+      <!-- INTEGRATED TOP COMMAND & ENLARGED COSMO INSTRUCTION BAR (NO OVERLAY) -->
       <header id="mission-header" class="mission-header">
         <div class="header-top-row">
           <div class="header-left-group">
@@ -51,72 +51,19 @@
             </div>
           </div>
 
-          <!-- Unified Settings & Accessibility Button -->
-          <div class="settings-wrapper">
-            <button
-              id="btn-toggle-settings"
-              class="audio-btn settings-trigger-btn"
-              type="button"
-              aria-expanded="false"
-              aria-controls="settings-popover"
-            >
-              SETTINGS
-            </button>
-
-            <div
-              id="settings-popover"
-              class="paper-card settings-popover is-hidden"
-              role="region"
-              aria-label="Mission settings and accessibility"
-            >
-              <div class="settings-popover-header">
-                <span class="section-tag">AUDIO AND ACCESSIBILITY</span>
-              </div>
-
-              <div class="setting-row">
-                <span class="setting-label">BACKGROUND MUSIC</span>
-                <button
-                  id="btn-toggle-bgm"
-                  class="audio-btn is-active"
-                  type="button"
-                >
-                  ON
-                </button>
-              </div>
-
-              <div class="setting-row">
-                <span class="setting-label">SOUND AND VOICE</span>
-                <button
-                  id="btn-toggle-mute"
-                  class="audio-btn is-active"
-                  type="button"
-                >
-                  ON
-                </button>
-              </div>
-
-              <div class="setting-row">
-                <span class="setting-label">TEXT SIZE</span>
-                <button
-                  id="btn-toggle-textsize"
-                  class="audio-btn"
-                  type="button"
-                >
-                  STANDARD
-                </button>
-              </div>
-
-              <div class="setting-row">
-                <span class="setting-label">REDUCE MOTION</span>
-                <button id="btn-toggle-motion" class="audio-btn" type="button">
-                  OFF
-                </button>
-              </div>
-            </div>
-          </div>
+          <!-- Clean Trigger Button Only (Pop-up Opens Centered on Screen) -->
+          <button
+            id="btn-toggle-settings"
+            class="audio-btn settings-trigger-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="settings-modal"
+          >
+            SETTINGS
+          </button>
         </div>
 
-        <!-- Integrated Cosmo Instruction Strip -->
+        <!-- Integrated Enlarged Cosmo Instruction Strip -->
         <div
           id="cosmo-instruction-strip"
           class="cosmo-instruction-strip is-hidden"
@@ -1047,10 +994,94 @@
         </section>
       </main>
 
+      <!-- CENTERED SETTINGS & ACCESSIBILITY MODAL WITH BLURRED BACKDROP -->
+      <div
+        id="settings-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-heading"
+      >
+        <div class="paper-card settings-modal-card">
+          <div class="modal-top-header">
+            <span class="section-tag">AUDIO AND ACCESSIBILITY</span>
+            <h2 id="settings-modal-heading" class="panel-title">
+              MISSION SETTINGS
+            </h2>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">BACKGROUND MUSIC</span>
+                <span class="setting-hint"
+                  >Play ambient space music during exploration</span
+                >
+              </div>
+              <button
+                id="btn-toggle-bgm"
+                class="audio-btn is-active"
+                type="button"
+              >
+                ON
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">SOUND AND VOICE</span>
+                <span class="setting-hint"
+                  >Enable Commander Cosmo speech and sound effects</span
+                >
+              </div>
+              <button
+                id="btn-toggle-mute"
+                class="audio-btn is-active"
+                type="button"
+              >
+                ON
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">TEXT SIZE</span>
+                <span class="setting-hint"
+                  >Enlarge reading text and quiz options</span
+                >
+              </div>
+              <button id="btn-toggle-textsize" class="audio-btn" type="button">
+                STANDARD
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">REDUCE MOTION</span>
+                <span class="setting-hint"
+                  >Pause floating and shaking screen animations</span
+                >
+              </div>
+              <button id="btn-toggle-motion" class="audio-btn" type="button">
+                OFF
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-close-settings"
+            class="btn-primary btn-full-width"
+            type="button"
+          >
+            DONE
+          </button>
+        </div>
+      </div>
+
       <!-- MASTER BADGE MODAL (CLEAN ARTWORK WITHOUT OVERLAID TEXT) -->
       <div
         id="badge-modal"
-        class="badge-modal is-hidden"
+        class="centered-modal is-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="badge-modal-heading"
