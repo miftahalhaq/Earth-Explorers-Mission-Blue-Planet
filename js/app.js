@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const state = {
     introStep: 0,
     tabletRestored: false,
+    largeText: localStorage.getItem("ee_text_large") === "true",
+    reduceMotion: localStorage.getItem("ee_reduce_motion") === "true",
     podsCompleted: {
       shape: false,
       layers: false,
@@ -113,6 +115,45 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   };
 
+  const wrongDropHints = {
+    inner: {
+      crust: {
+        title: "NOT QUITE CHECK LAYER 1 POINTER",
+        desc: "This pointer marks the outermost rocky surface where continents and oceans sit.",
+      },
+      mantle: {
+        title: "NOT QUITE CHECK LAYER 2 POINTER",
+        desc: "This pointer marks the thick middle layer of hot flowing rock beneath the crust.",
+      },
+      outerCore: {
+        title: "NOT QUITE CHECK LAYER 3 POINTER",
+        desc: "This pointer marks the liquid iron and nickel layer wrapping around the center.",
+      },
+      innerCore: {
+        title: "NOT QUITE CHECK LAYER 4 POINTER",
+        desc: "This pointer marks the solid metal ball at the very center of Earth.",
+      },
+    },
+    outer: {
+      atmosphere: {
+        title: "NOT QUITE CHECK SKY POINTER",
+        desc: "This pointer marks the blanket of air and clouds high above the ground.",
+      },
+      lithosphere: {
+        title: "NOT QUITE CHECK ROCK POINTER",
+        desc: "This pointer marks the rocky mountains, soil, and solid land.",
+      },
+      biosphere: {
+        title: "NOT QUITE CHECK LIFE POINTER",
+        desc: "This pointer marks the zone where trees, animals, and living things thrive.",
+      },
+      hydrosphere: {
+        title: "NOT QUITE CHECK WATER POINTER",
+        desc: "This pointer marks the oceans, rivers, and water covering Earth.",
+      },
+    },
+  };
+
   const seasonDetails = {
     march: {
       title: "MARCH EQUINOX EQUAL DAYLIGHT",
@@ -190,6 +231,88 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   /* =========================================
+     SETTINGS & ACCESSIBILITY INITIALIZATION
+  ========================================= */
+  const btnSettings = document.getElementById("btn-toggle-settings");
+  const settingsPopover = document.getElementById("settings-popover");
+  const btnMute = document.getElementById("btn-toggle-mute");
+  const btnBgm = document.getElementById("btn-toggle-bgm");
+  const btnTextSize = document.getElementById("btn-toggle-textsize");
+  const btnMotion = document.getElementById("btn-toggle-motion");
+
+  function syncSettingsUI() {
+    btnMute.textContent = window.soundFX.isMuted ? "OFF" : "ON";
+    btnMute.classList.toggle("is-muted", window.soundFX.isMuted);
+
+    btnBgm.textContent = window.soundFX.bgmEnabled ? "ON" : "OFF";
+    btnBgm.classList.toggle("is-muted", !window.soundFX.bgmEnabled);
+
+    document.documentElement.classList.toggle("is-large-text", state.largeText);
+    btnTextSize.textContent = state.largeText ? "LARGE" : "STANDARD";
+    btnTextSize.classList.toggle("is-active", state.largeText);
+
+    document.body.classList.toggle("reduce-motion", state.reduceMotion);
+    btnMotion.textContent = state.reduceMotion ? "ON" : "OFF";
+    btnMotion.classList.toggle("is-active", state.reduceMotion);
+
+    if (
+      document
+        .getElementById("screen-pod-layers")
+        .classList.contains("is-active")
+    ) {
+      requestAnimationFrame(() => updateAllPod2LeaderLines());
+    }
+  }
+
+  syncSettingsUI();
+  window.soundFX.playBgm("lobby");
+
+  btnSettings.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window.soundFX.playSfx("click");
+    const isOpening = settingsPopover.classList.contains("is-hidden");
+    settingsPopover.classList.toggle("is-hidden", !isOpening);
+    btnSettings.setAttribute("aria-expanded", String(isOpening));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      !settingsPopover.classList.contains("is-hidden") &&
+      !settingsPopover.contains(e.target) &&
+      e.target !== btnSettings
+    ) {
+      settingsPopover.classList.add("is-hidden");
+      btnSettings.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  btnMute.addEventListener("click", () => {
+    window.soundFX.toggleMute();
+    syncSettingsUI();
+    if (!window.soundFX.isMuted) window.soundFX.playSfx("click");
+  });
+
+  btnBgm.addEventListener("click", () => {
+    window.soundFX.playSfx("click");
+    window.soundFX.toggleBgm();
+    syncSettingsUI();
+  });
+
+  btnTextSize.addEventListener("click", () => {
+    window.soundFX.playSfx("click");
+    state.largeText = !state.largeText;
+    localStorage.setItem("ee_text_large", state.largeText);
+    syncSettingsUI();
+  });
+
+  btnMotion.addEventListener("click", () => {
+    window.soundFX.playSfx("click");
+    state.reduceMotion = !state.reduceMotion;
+    localStorage.setItem("ee_reduce_motion", state.reduceMotion);
+    syncSettingsUI();
+  });
+
+  /* =========================================
      INTEGRATED TOP COSMO INSTRUCTION STRIP
   ========================================= */
   const cosmoStrip = document.getElementById("cosmo-instruction-strip");
@@ -227,35 +350,6 @@ document.addEventListener("DOMContentLoaded", () => {
       window.soundFX.playSfx("typing");
     }
   }
-
-  /* =========================================
-     AUDIO HUD INITIALIZATION
-  ========================================= */
-  const btnMute = document.getElementById("btn-toggle-mute");
-  const btnBgm = document.getElementById("btn-toggle-bgm");
-
-  function syncAudioHud() {
-    btnMute.textContent = window.soundFX.isMuted ? "SOUND OFF" : "SOUND ON";
-    btnMute.classList.toggle("is-muted", window.soundFX.isMuted);
-
-    btnBgm.textContent = window.soundFX.bgmEnabled ? "MUSIC ON" : "MUSIC OFF";
-    btnBgm.classList.toggle("is-muted", !window.soundFX.bgmEnabled);
-  }
-
-  syncAudioHud();
-  window.soundFX.playBgm("lobby");
-
-  btnMute.addEventListener("click", () => {
-    window.soundFX.toggleMute();
-    syncAudioHud();
-    if (!window.soundFX.isMuted) window.soundFX.playSfx("click");
-  });
-
-  btnBgm.addEventListener("click", () => {
-    window.soundFX.playSfx("click");
-    window.soundFX.toggleBgm();
-    syncAudioHud();
-  });
 
   /* =========================================
      SCREEN NAVIGATION HELPER
@@ -539,7 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateCosmoInstruction({
           pose: "welcome",
           voiceKey: "pod2Intro",
-          text: "Drag each layer label onto the matching part of the Earth diagrams.",
+          text: "Drag or tap each layer label onto the matching pointer of the Earth diagrams.",
         });
       } else if (targetScreen === "screen-pod-orbit") {
         positionEarthOnOrbit(state.podOrbit.angle);
@@ -640,7 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* =========================================
-     SCREEN 5: POD 2 - DRAG & DROP + SVG LEADER LINES
+     SCREEN 5: POD 2 - DRAG/TAP + FORMATIVE FEEDBACK
   ========================================= */
   const cutawayLitOverlay = document.getElementById("cutaway-lit-img");
   const btnCompleteLayers = document.getElementById("btn-complete-layers");
@@ -718,6 +812,28 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  function handleWrongZoneAttempt(targetEl) {
+    window.soundFX.playSfx("wrong");
+    targetEl.classList.remove("is-shaking");
+    void targetEl.offsetWidth;
+    targetEl.classList.add("is-shaking");
+
+    const targetGroup = targetEl.dataset.group;
+    const targetZone = targetEl.dataset.zone;
+    const readoutId =
+      targetGroup === "inner" ? "inner-zone-readout" : "outer-zone-readout";
+    const readoutBox = document.getElementById(readoutId);
+    const hint = wrongDropHints[targetGroup]?.[targetZone];
+
+    if (readoutBox && hint) {
+      readoutBox.classList.add("is-hint-warning");
+      readoutBox.innerHTML = `
+        <strong class="readout-title">${hint.title}</strong>
+        <p class="data-text">${hint.desc}</p>
+      `;
+    }
+  }
+
   function handleZoneMatch(group, zone, targetEl) {
     const info = layerZoneDetails[group][zone];
     window.soundFX.playSfx("place");
@@ -737,7 +853,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const readoutId =
       group === "inner" ? "inner-zone-readout" : "outer-zone-readout";
-    document.getElementById(readoutId).innerHTML = `
+    const readoutBox = document.getElementById(readoutId);
+    readoutBox.classList.remove("is-hint-warning");
+    readoutBox.innerHTML = `
       <strong class="readout-title">${info.title}</strong>
       <p class="data-text">${info.desc}</p>
     `;
@@ -821,10 +939,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
         handleZoneMatch(dragGroup, dragZone, target);
       } else {
-        window.soundFX.playSfx("wrong");
-        target.classList.remove("is-shaking");
-        void target.offsetWidth;
-        target.classList.add("is-shaking");
+        handleWrongZoneAttempt(target);
       }
     });
 
@@ -843,10 +958,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ) {
         handleZoneMatch(dragGroup, dragZone, target);
       } else {
-        window.soundFX.playSfx("wrong");
-        target.classList.remove("is-shaking");
-        void target.offsetWidth;
-        target.classList.add("is-shaking");
+        handleWrongZoneAttempt(target);
       }
     });
   });

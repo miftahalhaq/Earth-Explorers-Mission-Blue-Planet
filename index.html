@@ -28,7 +28,7 @@
     </div>
 
     <!-- ADAPTIVE LANDSCAPE FRAME -->
-    <div class="viewport-frame">
+    <div id="viewport-frame" class="viewport-frame">
       <!-- Persistent Dynamic Backdrop -->
       <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
 
@@ -51,21 +51,68 @@
             </div>
           </div>
 
-          <div class="audio-hud" role="group" aria-label="Audio controls">
+          <!-- Unified Settings & Accessibility Button -->
+          <div class="settings-wrapper">
             <button
-              id="btn-toggle-bgm"
-              class="audio-btn is-active"
+              id="btn-toggle-settings"
+              class="audio-btn settings-trigger-btn"
               type="button"
+              aria-expanded="false"
+              aria-controls="settings-popover"
             >
-              MUSIC ON
+              SETTINGS
             </button>
-            <button
-              id="btn-toggle-mute"
-              class="audio-btn is-active"
-              type="button"
+
+            <div
+              id="settings-popover"
+              class="paper-card settings-popover is-hidden"
+              role="region"
+              aria-label="Mission settings and accessibility"
             >
-              SOUND ON
-            </button>
+              <div class="settings-popover-header">
+                <span class="section-tag">AUDIO AND ACCESSIBILITY</span>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">BACKGROUND MUSIC</span>
+                <button
+                  id="btn-toggle-bgm"
+                  class="audio-btn is-active"
+                  type="button"
+                >
+                  ON
+                </button>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">SOUND AND VOICE</span>
+                <button
+                  id="btn-toggle-mute"
+                  class="audio-btn is-active"
+                  type="button"
+                >
+                  ON
+                </button>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">TEXT SIZE</span>
+                <button
+                  id="btn-toggle-textsize"
+                  class="audio-btn"
+                  type="button"
+                >
+                  STANDARD
+                </button>
+              </div>
+
+              <div class="setting-row">
+                <span class="setting-label">REDUCE MOTION</span>
+                <button id="btn-toggle-motion" class="audio-btn" type="button">
+                  OFF
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -95,7 +142,7 @@
 
       <!-- SCROLLABLE WORKSPACE AREA BELOW HEADER -->
       <main id="app" class="frame-scroll-area">
-        <!-- SCREEN 1: START HOMEPAGE -->
+        <!-- SCREEN 1: FULL-FRAME START HOMEPAGE -->
         <section id="screen-start" class="screen screen-start is-active">
           <div class="start-stage">
             <div class="start-visuals">
@@ -115,11 +162,18 @@
               <p class="eyebrow-tag">GRADE 5 SPACE SCIENCE EXPEDITION</p>
               <h1 class="hero-title">EARTH EXPLORERS</h1>
               <h2 class="hero-subtitle">MISSION BLUE PLANET</h2>
-              <p class="narrative-text">
+              <p class="narrative-text start-desc">
                 Join Commander Cosmo aboard the Orbital Science Lab to
                 investigate Earth's shape, inner layers, and orbit around the
                 Sun.
               </p>
+
+              <div class="start-roadmap-row">
+                <span class="roadmap-chip">01 EARTH SHAPE</span>
+                <span class="roadmap-chip">02 INNER LAYERS</span>
+                <span class="roadmap-chip">03 SOLAR ORBIT</span>
+              </div>
+
               <button
                 id="btn-start-mission"
                 class="btn-primary btn-large"
@@ -276,8 +330,8 @@
                 </div>
                 <h3 class="pod-title">LAYERS OF EARTH</h3>
                 <p class="data-text">
-                  Drag and drop each layer name onto Earth's interior cutaway
-                  and outer ecosystem spheres.
+                  Drag or tap each layer name onto Earth's interior cutaway and
+                  outer ecosystem spheres.
                 </p>
                 <button
                   id="btn-launch-layers"
@@ -468,13 +522,13 @@
           </div>
         </section>
 
-        <!-- SCREEN 5: POD 2 - NON-OVERLAPPING DRAG AND DROP WITH DASHED LEADER LINES -->
+        <!-- SCREEN 5: POD 2 - DRAG OR TAP LAYERS WITH DASHED LEADER LINES -->
         <section id="screen-pod-layers" class="screen screen-pod">
           <div class="pod-workspace">
             <div class="pod-header-banner paper-card">
               <div>
                 <span class="section-tag">POD 02 INTERACTIVE MAPPING</span>
-                <h2 class="panel-title">DRAG AND DROP EARTH LAYERS</h2>
+                <h2 class="panel-title">DRAG OR TAP EARTH LAYERS</h2>
               </div>
               <span id="layers-progress-pill" class="status-pill"
                 >0 OF 8 ZONES MATCHED</span
@@ -482,7 +536,7 @@
             </div>
 
             <div class="layers-dual-grid">
-              <!-- Left: Interior Cutaway Drag & Drop -->
+              <!-- Left: Interior Cutaway Drag & Tap -->
               <div class="paper-card scanner-card">
                 <h3 class="sub-heading">PART A INTERIOR LAYERS</h3>
 
@@ -503,7 +557,7 @@
                       data-pin-x="0.33"
                       data-pin-y="0.22"
                     >
-                      <span>DROP LAYER 1</span>
+                      <span>LAYER 1</span>
                     </div>
                     <div
                       class="drop-target"
@@ -513,7 +567,7 @@
                       data-pin-x="0.35"
                       data-pin-y="0.60"
                     >
-                      <span>DROP LAYER 2</span>
+                      <span>LAYER 2</span>
                     </div>
                   </div>
 
@@ -543,7 +597,7 @@
                       data-pin-x="0.58"
                       data-pin-y="0.41"
                     >
-                      <span>DROP LAYER 3</span>
+                      <span>LAYER 3</span>
                     </div>
                     <div
                       class="drop-target"
@@ -553,12 +607,12 @@
                       data-pin-x="0.50"
                       data-pin-y="0.52"
                     >
-                      <span>DROP LAYER 4</span>
+                      <span>LAYER 4</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- Draggable Chips for Interior Layers -->
+                <!-- Draggable / Tappable Chips for Interior Layers -->
                 <div class="drag-bank" id="inner-drag-bank">
                   <div
                     class="drag-chip"
@@ -595,14 +649,17 @@
                 </div>
 
                 <div id="inner-zone-readout" class="readout-box">
-                  <strong class="readout-title">INTERIOR SCANNER READY</strong>
+                  <strong class="readout-title"
+                    >HOW TO MAP INTERIOR LAYERS</strong
+                  >
                   <p class="data-text">
-                    Drag each layer chip onto the matching dashed pointer box.
+                    Drag or tap a layer label above, then place it on the
+                    matching dashed pointer.
                   </p>
                 </div>
               </div>
 
-              <!-- Right: Outer Spheres Drag & Drop -->
+              <!-- Right: Outer Spheres Drag & Tap -->
               <div class="paper-card scanner-card">
                 <h3 class="sub-heading">PART B OUTER SURFACE SPHERES</h3>
 
@@ -623,7 +680,7 @@
                       data-pin-x="0.38"
                       data-pin-y="0.18"
                     >
-                      <span>DROP SKY ZONE</span>
+                      <span>SKY ZONE</span>
                     </div>
                     <div
                       class="drop-target"
@@ -633,7 +690,7 @@
                       data-pin-x="0.30"
                       data-pin-y="0.56"
                     >
-                      <span>DROP ROCK ZONE</span>
+                      <span>ROCK ZONE</span>
                     </div>
                   </div>
 
@@ -656,7 +713,7 @@
                       data-pin-x="0.64"
                       data-pin-y="0.42"
                     >
-                      <span>DROP LIFE ZONE</span>
+                      <span>LIFE ZONE</span>
                     </div>
                     <div
                       class="drop-target"
@@ -666,12 +723,12 @@
                       data-pin-x="0.62"
                       data-pin-y="0.74"
                     >
-                      <span>DROP WATER ZONE</span>
+                      <span>WATER ZONE</span>
                     </div>
                   </div>
                 </div>
 
-                <!-- Draggable Chips for Outer Spheres -->
+                <!-- Draggable / Tappable Chips for Outer Spheres -->
                 <div class="drag-bank" id="outer-drag-bank">
                   <div
                     class="drag-chip"
@@ -708,9 +765,12 @@
                 </div>
 
                 <div id="outer-zone-readout" class="readout-box">
-                  <strong class="readout-title">SURFACE SCANNER READY</strong>
+                  <strong class="readout-title"
+                    >HOW TO MAP SURFACE SPHERES</strong
+                  >
                   <p class="data-text">
-                    Drag each sphere chip onto the matching dashed pointer box.
+                    Drag or tap a sphere label above, then place it on the
+                    matching dashed pointer.
                   </p>
                 </div>
               </div>
