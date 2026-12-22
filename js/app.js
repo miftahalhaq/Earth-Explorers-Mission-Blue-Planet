@@ -3,10 +3,18 @@ document.addEventListener("DOMContentLoaded", () => {
      APPLICATION STATE
   ========================================= */
   const state = {
+    lang: localStorage.getItem("ee_lang") === "tr" ? "tr" : "en",
+    activeScreen: "screen-start",
     introStep: 0,
     tabletRestored: false,
     largeText: localStorage.getItem("ee_text_large") === "true",
     reduceMotion: localStorage.getItem("ee_reduce_motion") === "true",
+    shownPopups: new Set(),
+    lastCosmoContext: {
+      pose: "welcome",
+      voiceKey: "start",
+      tagKey: "tagBriefing",
+    },
     podsCompleted: {
       shape: false,
       layers: false,
@@ -14,225 +22,81 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     podShape: {
       inspectedClues: new Set(),
+      feedbackState: "prompt",
     },
     podLayers: {
       matchedInner: new Set(),
       matchedOuter: new Set(),
       selectedChip: null,
+      readout: {
+        inner: { type: "ready", zone: null },
+        outer: { type: "ready", zone: null },
+      },
     },
     podOrbit: {
       rotationTested: false,
       isSpinning: false,
       visitedSeasons: new Set(),
       angle: 0,
+      telemetry: { type: "ready", seasonKey: null },
     },
     quiz: {
       currentIndex: 0,
       score: 0,
       answered: false,
+      selectedIdx: null,
+      completedPassed: false,
     },
   };
 
-  /* =========================================
-     EDUCATIONAL CONTENT DATA
-  ========================================= */
-  const introSlides = [
+  function dict() {
+    return window.I18N[state.lang] || window.I18N.en;
+  }
+
+  function getNested(obj, path) {
+    return path
+      .split(".")
+      .reduce((acc, part) => (acc ? acc[part] : undefined), obj);
+  }
+
+  const introSlidesMeta = [
     {
       tablet: "assets/images/astro-tablet-full.png",
       voiceKey: "intro1",
-      text: "Welcome to the Orbital Science Lab. Our Astro-Tablet keeps every Earth sensor online.",
-      button: "NEXT",
+      isLast: false,
       damageEffect: false,
     },
     {
       tablet: "assets/images/astro-tablet-broken.png",
       voiceKey: "intro2",
-      text: "Watch out! A cosmic storm just struck the station and knocked three data cartridges loose from the Astro-Tablet!",
-      button: "NEXT",
+      isLast: false,
       damageEffect: true,
     },
     {
       tablet: "assets/images/astro-tablet-broken.png",
       voiceKey: "intro3",
-      text: "Cadet, complete the three science pods one by one to recover the cartridges and restore the Astro-Tablet.",
-      button: "ENTER MISSION CONTROL",
+      isLast: true,
       damageEffect: false,
     },
   ];
 
-  const clueDetails = {
-    ship: "As a ship sails away, its lower hull disappears first while the top sail stays visible over the curved ocean.",
-    shadow:
-      "Two identical sticks placed far apart cast shadows of different lengths because Earth curves away from the Sun.",
-    satellite:
-      "Satellites and astronauts orbiting in space capture clear photographs showing Earth as a round sphere.",
-  };
-
-  const layerZoneDetails = {
-    inner: {
-      crust: {
-        label: "CRUST",
-        title: "CRUST OUTER ROCKY SHELL",
-        desc: "The thin solid outer layer where continents and ocean floors rest.",
-      },
-      mantle: {
-        label: "MANTLE",
-        title: "MANTLE HOT FLOWING ROCK",
-        desc: "The thickest layer of Earth made of dense, superheated rock moving slowly beneath the crust.",
-      },
-      outerCore: {
-        label: "OUTER CORE",
-        title: "OUTER CORE LIQUID METAL",
-        desc: "A swirling ocean of liquid iron and nickel that creates Earth protective magnetic field.",
-      },
-      innerCore: {
-        label: "INNER CORE",
-        title: "INNER CORE SOLID METAL SPHERE",
-        desc: "A scorching solid ball of iron and nickel at Earth center kept solid by intense pressure.",
-      },
-    },
-    outer: {
-      atmosphere: {
-        label: "ATMOSPHERE",
-        title: "ATMOSPHERE BLANKET OF AIR",
-        desc: "The layer of gases surrounding Earth that provides oxygen and shields us from space rays.",
-      },
-      biosphere: {
-        label: "BIOSPHERE",
-        title: "BIOSPHERE ZONE OF LIFE",
-        desc: "Every living organism on Earth including forests, animals, ocean creatures, and people.",
-      },
-      hydrosphere: {
-        label: "HYDROSPHERE",
-        title: "HYDROSPHERE ALL EARTH WATER",
-        desc: "Oceans, rivers, lakes, glaciers, and clouds covering more than seventy percent of Earth.",
-      },
-      lithosphere: {
-        label: "LITHOSPHERE",
-        title: "LITHOSPHERE ROCK AND LAND",
-        desc: "Mountains, valleys, soil, and the solid rocky crust forming the ground beneath our feet.",
-      },
-    },
-  };
-
-  const wrongDropHints = {
-    inner: {
-      crust: {
-        title: "NOT QUITE CHECK LAYER 1 POINTER",
-        desc: "This pointer marks the outermost rocky surface where continents and oceans sit.",
-      },
-      mantle: {
-        title: "NOT QUITE CHECK LAYER 2 POINTER",
-        desc: "This pointer marks the thick middle layer of hot flowing rock beneath the crust.",
-      },
-      outerCore: {
-        title: "NOT QUITE CHECK LAYER 3 POINTER",
-        desc: "This pointer marks the liquid iron and nickel layer wrapping around the center.",
-      },
-      innerCore: {
-        title: "NOT QUITE CHECK LAYER 4 POINTER",
-        desc: "This pointer marks the solid metal ball at the very center of Earth.",
-      },
-    },
-    outer: {
-      atmosphere: {
-        title: "NOT QUITE CHECK SKY POINTER",
-        desc: "This pointer marks the blanket of air and clouds high above the ground.",
-      },
-      lithosphere: {
-        title: "NOT QUITE CHECK ROCK POINTER",
-        desc: "This pointer marks the rocky mountains, soil, and solid land.",
-      },
-      biosphere: {
-        title: "NOT QUITE CHECK LIFE POINTER",
-        desc: "This pointer marks the zone where trees, animals, and living things thrive.",
-      },
-      hydrosphere: {
-        title: "NOT QUITE CHECK WATER POINTER",
-        desc: "This pointer marks the oceans, rivers, and water covering Earth.",
-      },
-    },
-  };
-
-  const seasonDetails = {
-    march: {
-      title: "MARCH EQUINOX EQUAL DAYLIGHT",
-      desc: "Neither pole tilts toward the Sun. Both hemispheres receive nearly equal hours of daylight and night.",
-    },
-    june: {
-      title: "JUNE SOLSTICE NORTHERN SUMMER",
-      desc: "The North Pole tilts toward the Sun, bringing long sunny summer days to the Northern Hemisphere.",
-    },
-    september: {
-      title: "SEPTEMBER EQUINOX BALANCED SUNLIGHT",
-      desc: "Earth reaches the opposite side of its path with balanced sunlight across both hemispheres.",
-    },
-    december: {
-      title: "DECEMBER SOLSTICE SOUTHERN SUMMER",
-      desc: "The South Pole tilts toward the Sun, bringing warm summer days to the Southern Hemisphere.",
-    },
-  };
-
-  const quizQuestions = [
-    {
-      question:
-        "Why does the hull of a distant sailing ship disappear before its top sail?",
-      options: [
-        "Because ocean water curves around a spherical Earth",
-        "Because ships shrink when they move into deep water",
-        "Because clouds cover the bottom half of every ship",
-        "Because flat oceans tilt upward near the shore",
-      ],
-      correctIndex: 0,
-      explanation:
-        "Earth is a sphere, so the curved surface of the ocean hides the lower hull before the tall sails.",
-    },
-    {
-      question:
-        "Which inner layer of Earth is a solid metal sphere at the very center?",
-      options: [
-        "The rocky outer crust",
-        "The liquid outer core",
-        "The solid inner core",
-        "The upper atmosphere",
-      ],
-      correctIndex: 2,
-      explanation:
-        "Extreme pressure at Earth center squeezes iron and nickel into a solid inner core.",
-    },
-    {
-      question:
-        "Which outer sphere includes all oceans, rivers, lakes, and glaciers?",
-      options: ["Lithosphere", "Hydrosphere", "Atmosphere", "Biosphere"],
-      correctIndex: 1,
-      explanation:
-        "The hydrosphere contains all water on, under, and above the surface of Earth.",
-    },
-    {
-      question: "What causes day and night on Earth every 24 hours?",
-      options: [
-        "The Moon blocking sunlight every evening",
-        "Earth spinning once on its tilted axis",
-        "The Sun orbiting around Earth once a day",
-        "Earth moving closer and farther from the Sun",
-      ],
-      correctIndex: 1,
-      explanation:
-        "One complete rotation of Earth on its axis takes 24 hours and turns each side toward and away from the Sun.",
-    },
-    {
-      question:
-        "How long does Earth take to complete one full orbit around the Sun?",
-      options: ["24 hours", "30 days", "365 days or one year", "100 years"],
-      correctIndex: 2,
-      explanation:
-        "Earth completes one revolution around the Sun in about 365 days, creating our yearly cycle of seasons.",
-    },
-  ];
-
   /* =========================================
-     CENTERED SETTINGS MODAL & ACCESSIBILITY
+     DOM REFERENCES
   ========================================= */
+  const missionHeader = document.getElementById("mission-header");
+  const btnNavDashboard = document.getElementById("btn-nav-dashboard");
+  const topbarStatusGroup = document.getElementById("topbar-status-group");
+  const frameBackdrop = document.getElementById("frame-backdrop");
+  const scrollArea = document.getElementById("app");
+
+  const cosmoModal = document.getElementById("cosmo-modal");
+  const cosmoModalImg = document.getElementById("cosmo-modal-img");
+  const cosmoModalTag = document.getElementById("cosmo-modal-tag");
+  const cosmoModalText = document.getElementById("cosmo-modal-text");
+  const btnCosmoHelp = document.getElementById("btn-cosmo-help");
+  const btnCosmoReplay = document.getElementById("btn-cosmo-replay");
+  const btnCosmoGotIt = document.getElementById("btn-cosmo-gotit");
+
   const btnSettings = document.getElementById("btn-toggle-settings");
   const settingsModal = document.getElementById("settings-modal");
   const btnCloseSettings = document.getElementById("btn-close-settings");
@@ -241,27 +105,105 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnTextSize = document.getElementById("btn-toggle-textsize");
   const btnMotion = document.getElementById("btn-toggle-motion");
 
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  const fsIconEnter = document.getElementById("fs-icon-enter");
+  const fsIconExit = document.getElementById("fs-icon-exit");
+  const fsBtnLabel = document.getElementById("fs-btn-label");
+
+  /* =========================================
+     COSMO POP-UP MODAL (OPTION A)
+  ========================================= */
+  function setCosmoContext({
+    pose = "welcome",
+    voiceKey = "start",
+    tagKey = "tagBriefing",
+  }) {
+    state.lastCosmoContext = { pose, voiceKey, tagKey };
+  }
+
+  function renderCosmoModalContent() {
+    const t = dict();
+    const { pose, voiceKey, tagKey } = state.lastCosmoContext;
+    const poseMap = {
+      welcome: "assets/images/cosmo-welcome.png",
+      thinking: "assets/images/cosmo-thinking.png",
+      celebrate: "assets/images/cosmo-celebrate.png",
+    };
+
+    cosmoModalImg.src = poseMap[pose] || poseMap.welcome;
+    cosmoModalTag.textContent = t.cosmo[tagKey] || t.cosmo.tagBriefing;
+    cosmoModalText.textContent = t.cosmoLines[voiceKey] || "";
+  }
+
+  function showCosmoPopup({
+    pose = "welcome",
+    voiceKey,
+    tagKey = "tagBriefing",
+    playTypingFallback = true,
+  }) {
+    setCosmoContext({ pose, voiceKey, tagKey });
+    renderCosmoModalContent();
+    cosmoModal.classList.remove("is-hidden");
+
+    const voicePlayed = window.soundFX.playVoice(voiceKey);
+    if (!voicePlayed && playTypingFallback) {
+      window.soundFX.playSfx("typing");
+    }
+  }
+
+  function closeCosmoPopup() {
+    window.soundFX.stopVoice();
+    cosmoModal.classList.add("is-hidden");
+    if (state.activeScreen === "screen-pod-layers") {
+      schedulePod2LeaderLines();
+    }
+  }
+
+  btnCosmoHelp.addEventListener("click", () => {
+    window.soundFX.playSfx("click");
+    showCosmoPopup({ ...state.lastCosmoContext, tagKey: "tagHelp" });
+  });
+
+  btnCosmoReplay.addEventListener("click", () => {
+    const voicePlayed = window.soundFX.playVoice(
+      state.lastCosmoContext.voiceKey,
+    );
+    if (!voicePlayed) {
+      window.soundFX.playSfx("typing");
+    }
+  });
+
+  btnCosmoGotIt.addEventListener("click", () => {
+    window.soundFX.playSfx("click");
+    closeCosmoPopup();
+  });
+
+  cosmoModal.addEventListener("click", (e) => {
+    if (e.target === cosmoModal) closeCosmoPopup();
+  });
+
+  /* =========================================
+     SETTINGS & ACCESSIBILITY MODAL
+  ========================================= */
   function syncSettingsUI() {
-    btnMute.textContent = window.soundFX.isMuted ? "OFF" : "ON";
+    const s = dict().settings;
+
+    btnMute.textContent = window.soundFX.isMuted ? s.off : s.on;
     btnMute.classList.toggle("is-muted", window.soundFX.isMuted);
 
-    btnBgm.textContent = window.soundFX.bgmEnabled ? "ON" : "OFF";
+    btnBgm.textContent = window.soundFX.bgmEnabled ? s.on : s.off;
     btnBgm.classList.toggle("is-muted", !window.soundFX.bgmEnabled);
 
     document.documentElement.classList.toggle("is-large-text", state.largeText);
-    btnTextSize.textContent = state.largeText ? "LARGE" : "STANDARD";
-    btnTextSize.classList.toggle("is-active", state.largeText);
+    btnTextSize.textContent = state.largeText ? s.large : s.standard;
+    btnTextSize.classList.toggle("is-muted", !state.largeText);
 
     document.body.classList.toggle("reduce-motion", state.reduceMotion);
-    btnMotion.textContent = state.reduceMotion ? "ON" : "OFF";
-    btnMotion.classList.toggle("is-active", state.reduceMotion);
+    btnMotion.textContent = state.reduceMotion ? s.on : s.off;
+    btnMotion.classList.toggle("is-muted", !state.reduceMotion);
 
-    if (
-      document
-        .getElementById("screen-pod-layers")
-        .classList.contains("is-active")
-    ) {
-      requestAnimationFrame(() => updateAllPod2LeaderLines());
+    if (state.activeScreen === "screen-pod-layers") {
+      schedulePod2LeaderLines();
     }
   }
 
@@ -275,21 +217,19 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal.classList.add("is-hidden");
   }
 
-  syncSettingsUI();
-  window.soundFX.playBgm("lobby");
-
   btnSettings.addEventListener("click", openSettingsModal);
   btnCloseSettings.addEventListener("click", closeSettingsModal);
 
   settingsModal.addEventListener("click", (e) => {
-    if (e.target === settingsModal) {
-      closeSettingsModal();
-    }
+    if (e.target === settingsModal) closeSettingsModal();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !settingsModal.classList.contains("is-hidden")) {
+    if (e.key !== "Escape") return;
+    if (!settingsModal.classList.contains("is-hidden")) {
       closeSettingsModal();
+    } else if (!cosmoModal.classList.contains("is-hidden")) {
+      closeCosmoPopup();
     }
   });
 
@@ -320,72 +260,153 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* =========================================
-     INTEGRATED TOP COSMO INSTRUCTION STRIP
+     FULLSCREEN TOGGLE (BOTTOM RIGHT)
   ========================================= */
-  const cosmoStrip = document.getElementById("cosmo-instruction-strip");
-  const cosmoStripImg = document.getElementById("cosmo-strip-img");
-  const cosmoStripText = document.getElementById("cosmo-strip-text");
+  const fsSupported = !!(
+    document.documentElement.requestFullscreen ||
+    document.documentElement.webkitRequestFullscreen
+  );
 
-  function updateCosmoInstruction({
-    pose = "welcome",
-    text,
-    voiceKey = null,
-    playTyping = true,
-    visible = true,
-  }) {
-    cosmoStrip.classList.toggle("is-hidden", !visible);
-    if (!visible) {
-      window.soundFX.stopVoice();
+  function getFullscreenElement() {
+    return (
+      document.fullscreenElement || document.webkitFullscreenElement || null
+    );
+  }
+
+  function syncFullscreenUI() {
+    if (!fsSupported) {
+      btnFullscreen.classList.add("is-hidden");
       return;
     }
 
-    const poseMap = {
-      welcome: "assets/images/cosmo-welcome.png",
-      thinking: "assets/images/cosmo-thinking.png",
-      celebrate: "assets/images/cosmo-celebrate.png",
-    };
+    const isFs = !!getFullscreenElement();
+    document.body.classList.toggle("is-fullscreen", isFs);
+    fsIconEnter.classList.toggle("is-hidden", isFs);
+    fsIconExit.classList.toggle("is-hidden", !isFs);
 
-    cosmoStripImg.src = poseMap[pose] || poseMap.welcome;
-    cosmoStripText.textContent = text;
+    const fsText = isFs ? dict().fullscreen.exit : dict().fullscreen.enter;
+    fsBtnLabel.textContent = fsText;
+    btnFullscreen.setAttribute("aria-label", fsText);
+    btnFullscreen.title = fsText;
 
-    cosmoStrip.classList.remove("is-updating");
-    void cosmoStrip.offsetWidth;
-    cosmoStrip.classList.add("is-updating");
-
-    const voiceStarted = voiceKey ? window.soundFX.playVoice(voiceKey) : false;
-    if (!voiceStarted && playTyping) {
-      window.soundFX.playSfx("typing");
+    if (state.activeScreen === "screen-pod-layers") {
+      schedulePod2LeaderLines();
+    }
+    if (state.activeScreen === "screen-pod-orbit") {
+      requestAnimationFrame(() => positionEarthOnOrbit(state.podOrbit.angle));
+      setTimeout(() => positionEarthOnOrbit(state.podOrbit.angle), 260);
     }
   }
 
-  /* =========================================
-     SCREEN NAVIGATION HELPER
-  ========================================= */
-  const btnNavDashboard = document.getElementById("btn-nav-dashboard");
-  const topbarStatusGroup = document.getElementById("topbar-status-group");
-  const frameBackdrop = document.getElementById("frame-backdrop");
-  const scrollArea = document.getElementById("app");
+  btnFullscreen.addEventListener("click", () => {
+    if (!fsSupported) return;
+    window.soundFX.playSfx("click");
 
+    if (!getFullscreenElement()) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  });
+
+  document.addEventListener("fullscreenchange", syncFullscreenUI);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+
+  /* =========================================
+     LANGUAGE SWITCHING (EN / TR) WITHOUT RESET
+  ========================================= */
+  function applyStaticI18n() {
+    const t = dict();
+    document.documentElement.lang = state.lang;
+    document.title = t.pageTitle;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = getNested(t, key);
+      if (typeof val === "string") {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      const isCurrent = btn.getAttribute("data-lang") === state.lang;
+      btn.classList.toggle("is-active", isCurrent);
+      btn.setAttribute("aria-pressed", String(isCurrent));
+    });
+  }
+
+  function applyLanguage(newLang, playClickSound = false) {
+    state.lang = newLang === "tr" ? "tr" : "en";
+    localStorage.setItem("ee_lang", state.lang);
+    window.soundFX.setLanguage(state.lang);
+
+    if (playClickSound) {
+      window.soundFX.playSfx("click");
+    }
+
+    applyStaticI18n();
+    syncSettingsUI();
+    syncFullscreenUI();
+    renderIntroTextOnly();
+    updateDashboardUI();
+    renderPod1UI();
+    renderPod2UI();
+    renderPod3UI();
+    renderQuizUI();
+    renderBadgeUI();
+    renderCosmoModalContent();
+
+    if (state.activeScreen === "screen-pod-layers") {
+      schedulePod2LeaderLines();
+    }
+    if (state.activeScreen === "screen-pod-orbit") {
+      requestAnimationFrame(() => positionEarthOnOrbit(state.podOrbit.angle));
+    }
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetLang = btn.getAttribute("data-lang");
+      if (targetLang !== state.lang) {
+        applyLanguage(targetLang, true);
+      }
+    });
+  });
+
+  /* =========================================
+     SCREEN NAVIGATION
+  ========================================= */
   function showScreen(screenId) {
+    state.activeScreen = screenId;
+
     document.querySelectorAll(".screen").forEach((sec) => {
       sec.classList.remove("is-active");
     });
 
     const target = document.getElementById(screenId);
-    if (target) {
-      target.classList.add("is-active");
-    }
+    if (target) target.classList.add("is-active");
 
-    const isStartOrIntro =
-      screenId === "screen-start" || screenId === "screen-intro";
-    const isLobbyBackdrop = isStartOrIntro || screenId === "screen-dashboard";
+    const isMinimalHeader =
+      screenId === "screen-start" || screenId === "screen-badge-complete";
+    const hideDashboardNav =
+      screenId === "screen-start" ||
+      screenId === "screen-intro" ||
+      screenId === "screen-badge-complete";
+    const isLobbyBackdrop =
+      screenId === "screen-start" ||
+      screenId === "screen-intro" ||
+      screenId === "screen-dashboard";
 
-    btnNavDashboard.classList.toggle("is-hidden", isStartOrIntro);
-    topbarStatusGroup.classList.toggle("is-hidden", isStartOrIntro);
-
-    if (screenId === "screen-start") {
-      updateCosmoInstruction({ visible: false });
-    }
+    missionHeader.classList.toggle("is-minimal-header", isMinimalHeader);
+    btnNavDashboard.classList.toggle("is-hidden", hideDashboardNav);
+    topbarStatusGroup.classList.toggle("is-hidden", hideDashboardNav);
 
     frameBackdrop.className = `backdrop-layer ${isLobbyBackdrop ? "backdrop-lab" : "backdrop-space"}`;
     window.soundFX.playBgm(isLobbyBackdrop ? "lobby" : "mission");
@@ -397,12 +418,10 @@ document.addEventListener("DOMContentLoaded", () => {
     window.soundFX.playSfx("click");
     updateDashboardUI();
     showScreen("screen-dashboard");
-    updateCosmoInstruction({
+    setCosmoContext({
       pose: state.tabletRestored ? "celebrate" : "thinking",
-      text: state.tabletRestored
-        ? "The Astro-Tablet is 100 percent restored! Click Start Final Quiz to earn your medal."
-        : "Select the next unlocked science pod below to continue your expedition.",
-      playTyping: false,
+      voiceKey: state.tabletRestored ? "restored" : "dashStart",
+      tagKey: "tagHelp",
     });
   });
 
@@ -415,50 +434,54 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnIntroNext = document.getElementById("btn-intro-next");
   const stormFlash = document.getElementById("storm-flash");
 
+  function renderIntroTextOnly() {
+    const t = dict();
+    const meta = introSlidesMeta[state.introStep];
+    introStepPill.textContent = t.intro.stepOf(
+      state.introStep + 1,
+      introSlidesMeta.length,
+    );
+    introNarration.textContent = t.cosmoLines[meta.voiceKey];
+    btnIntroNext.textContent = meta.isLast ? t.intro.enterDash : t.intro.next;
+  }
+
   function renderIntroSlide(index) {
-    const slide = introSlides[index];
-    introTabletImg.src = slide.tablet;
-    introStepPill.textContent = `STEP ${index + 1} OF ${introSlides.length}`;
-    introNarration.textContent = slide.text;
-    btnIntroNext.textContent = slide.button;
+    state.introStep = index;
+    const meta = introSlidesMeta[index];
+    introTabletImg.src = meta.tablet;
+    renderIntroTextOnly();
+
+    setCosmoContext({
+      pose: meta.damageEffect ? "thinking" : "welcome",
+      voiceKey: meta.voiceKey,
+      tagKey: "tagBriefing",
+    });
 
     introTabletImg.classList.remove("is-shaking");
-    if (slide.damageEffect) {
+    if (meta.damageEffect) {
       window.soundFX.playSfx("glitch");
       stormFlash.classList.add("is-flashing");
       void introTabletImg.offsetWidth;
       introTabletImg.classList.add("is-shaking");
       setTimeout(() => stormFlash.classList.remove("is-flashing"), 320);
-
-      updateCosmoInstruction({
-        pose: "thinking",
-        voiceKey: slide.voiceKey,
-        text: slide.text,
-        playTyping: false,
-      });
+      window.soundFX.playVoice(meta.voiceKey);
     } else {
-      updateCosmoInstruction({
-        pose: "welcome",
-        voiceKey: slide.voiceKey,
-        text: slide.text,
-        playTyping: true,
-      });
+      const played = window.soundFX.playVoice(meta.voiceKey);
+      if (!played) window.soundFX.playSfx("typing");
     }
   }
 
   document.getElementById("btn-start-mission").addEventListener("click", () => {
     window.soundFX.playSfx("click");
     window.soundFX.playBgm("lobby");
-    state.introStep = 0;
     showScreen("screen-intro");
     renderIntroSlide(0);
   });
 
   btnIntroNext.addEventListener("click", () => {
     window.soundFX.playSfx("click");
-    if (state.introStep < introSlides.length - 1) {
-      state.introStep += 1;
-      renderIntroSlide(state.introStep);
+    if (state.introStep < introSlidesMeta.length - 1) {
+      renderIntroSlide(state.introStep + 1);
     } else {
       enterDashboardFromIntro();
     }
@@ -470,26 +493,40 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function enterDashboardFromIntro() {
+    window.soundFX.stopVoice();
     updateDashboardUI();
     showScreen("screen-dashboard");
-    updateCosmoInstruction({
-      pose: "thinking",
-      voiceKey: "dashStart",
-      text: "Start with Pod 01 below. Each completed pod unlocks the next one.",
-    });
+
+    if (!state.shownPopups.has("dashStart")) {
+      state.shownPopups.add("dashStart");
+      showCosmoPopup({
+        pose: "thinking",
+        voiceKey: "dashStart",
+        tagKey: "tagBriefing",
+      });
+    } else {
+      setCosmoContext({
+        pose: "thinking",
+        voiceKey: "dashStart",
+        tagKey: "tagHelp",
+      });
+    }
   }
 
   /* =========================================
-     SCREEN 3: DASHBOARD, SEQUENTIAL PODS & RESTORE
+     SCREEN 3: DASHBOARD & SEQUENTIAL PODS
   ========================================= */
   function getCompletedPodCount() {
     return Object.values(state.podsCompleted).filter(Boolean).length;
   }
 
   function updateDashboardUI() {
+    const t = dict();
+    const d = t.dash;
     const count = getCompletedPodCount();
+
     document.getElementById("topbar-cartridge-count").textContent =
-      `${count} OF 3 CARTRIDGES`;
+      t.nav.cartridgeCount(count);
 
     const tabletImg = document.getElementById("dashboard-tablet-img");
     const integrityBadge = document.getElementById("tablet-integrity-label");
@@ -499,36 +536,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (state.tabletRestored) {
       tabletImg.src = "assets/images/astro-tablet-full.png";
-      integrityBadge.textContent = "100 PERCENT RESTORED";
+      integrityBadge.textContent = d.integrityRestored;
       integrityBadge.className = "integrity-badge is-restored";
-      statusDesc.textContent =
-        "Astro-Tablet power is fully restored. Launch the Final Mission Quiz to earn your medal.";
+      statusDesc.textContent = d.descRestored;
       btnRestore.classList.add("is-hidden");
       btnOpenQuiz.classList.remove("is-hidden");
-    } else if (count === 0) {
-      tabletImg.src = "assets/images/astro-tablet-broken.png";
-      integrityBadge.textContent = "CRITICAL DAMAGE";
-      integrityBadge.className = "integrity-badge is-warning";
-      statusDesc.textContent =
-        "Complete Pod 01 first, then unlock Pod 02 and Pod 03 in sequence.";
-    } else if (count === 1) {
-      tabletImg.src = "assets/images/astro-tablet-step1.png";
-      integrityBadge.textContent = "33 PERCENT RESTORED";
-      integrityBadge.className = "integrity-badge is-warning";
-      statusDesc.textContent =
-        "Slot 1 is docked. Pod 02 is now unlocked below.";
-    } else if (count === 2) {
-      tabletImg.src = "assets/images/astro-tablet-step2.png";
-      integrityBadge.textContent = "66 PERCENT RESTORED";
-      integrityBadge.className = "integrity-badge is-warning";
-      statusDesc.textContent =
-        "Slots 1 and 2 are docked. Pod 03 is now unlocked below.";
     } else {
-      tabletImg.src = "assets/images/astro-tablet-step2.png";
-      integrityBadge.textContent = "READY TO RESTORE";
-      integrityBadge.className = "integrity-badge is-restored";
-      statusDesc.textContent =
-        "All three cartridges are in place. Press Restore Astro-Tablet below to power up the core.";
+      btnRestore.classList.remove("is-hidden");
+      btnOpenQuiz.classList.add("is-hidden");
+
+      if (count === 0) {
+        tabletImg.src = "assets/images/astro-tablet-broken.png";
+        integrityBadge.textContent = d.integrityCritical;
+        integrityBadge.className = "integrity-badge is-warning";
+        statusDesc.textContent = d.desc0;
+      } else if (count === 1) {
+        tabletImg.src = "assets/images/astro-tablet-step1.png";
+        integrityBadge.textContent = d.integrityPercent(33);
+        integrityBadge.className = "integrity-badge is-warning";
+        statusDesc.textContent = d.desc1;
+      } else if (count === 2) {
+        tabletImg.src = "assets/images/astro-tablet-step2.png";
+        integrityBadge.textContent = d.integrityPercent(66);
+        integrityBadge.className = "integrity-badge is-warning";
+        statusDesc.textContent = d.desc2;
+      } else {
+        tabletImg.src = "assets/images/astro-tablet-step2.png";
+        integrityBadge.textContent = d.integrityReady;
+        integrityBadge.className = "integrity-badge is-restored";
+        statusDesc.textContent = d.desc3;
+      }
+
+      btnRestore.disabled = count < 3;
     }
 
     document
@@ -541,25 +580,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .getElementById("slot-indicator-3")
       .classList.toggle("is-docked", state.podsCompleted.orbit);
 
-    if (!state.tabletRestored) {
-      btnRestore.disabled = count < 3;
-    }
-
-    syncSequentialPods();
-  }
-
-  function syncSequentialPods() {
+    // Pod 1
     const p1Done = state.podsCompleted.shape;
     document
       .getElementById("pod-card-shape")
       .classList.toggle("is-completed", p1Done);
     const b1 = document.getElementById("pod-status-shape");
-    b1.textContent = p1Done ? "CARTRIDGE RESTORED" : "READY TO LAUNCH";
+    b1.textContent = p1Done ? d.restored : d.ready;
     b1.className = `pod-badge ${p1Done ? "is-done" : "is-pending"}`;
     document.getElementById("btn-launch-shape").textContent = p1Done
-      ? "REVIEW POD 01"
-      : "ENTER POD 01";
+      ? d.reviewPod(1)
+      : d.enterPod(1);
 
+    // Pod 2
     const p2Unlocked = p1Done;
     const p2Done = state.podsCompleted.layers;
     const card2 = document.getElementById("pod-card-layers");
@@ -571,15 +604,16 @@ document.addEventListener("DOMContentLoaded", () => {
     btn2.disabled = !p2Unlocked;
 
     if (!p2Unlocked) {
-      b2.textContent = "LOCKED POD";
+      b2.textContent = d.locked;
       b2.className = "pod-badge is-locked";
-      btn2.textContent = "COMPLETE POD 01 FIRST";
+      btn2.textContent = d.completeFirst(1);
     } else {
-      b2.textContent = p2Done ? "CARTRIDGE RESTORED" : "UNLOCKED";
+      b2.textContent = p2Done ? d.restored : d.unlocked;
       b2.className = `pod-badge ${p2Done ? "is-done" : "is-pending"}`;
-      btn2.textContent = p2Done ? "REVIEW POD 02" : "ENTER POD 02";
+      btn2.textContent = p2Done ? d.reviewPod(2) : d.enterPod(2);
     }
 
+    // Pod 3
     const p3Unlocked = p2Done;
     const p3Done = state.podsCompleted.orbit;
     const card3 = document.getElementById("pod-card-orbit");
@@ -591,13 +625,13 @@ document.addEventListener("DOMContentLoaded", () => {
     btn3.disabled = !p3Unlocked;
 
     if (!p3Unlocked) {
-      b3.textContent = "LOCKED POD";
+      b3.textContent = d.locked;
       b3.className = "pod-badge is-locked";
-      btn3.textContent = "COMPLETE POD 02 FIRST";
+      btn3.textContent = d.completeFirst(2);
     } else {
-      b3.textContent = p3Done ? "CARTRIDGE RESTORED" : "UNLOCKED";
+      b3.textContent = p3Done ? d.restored : d.unlocked;
       b3.className = `pod-badge ${p3Done ? "is-done" : "is-pending"}`;
-      btn3.textContent = p3Done ? "REVIEW POD 03" : "ENTER POD 03";
+      btn3.textContent = p3Done ? d.reviewPod(3) : d.enterPod(3);
     }
   }
 
@@ -614,11 +648,11 @@ document.addEventListener("DOMContentLoaded", () => {
       void tabletImg.offsetWidth;
       tabletImg.classList.add("is-shaking");
 
-      updateCosmoInstruction({
+      showCosmoPopup({
         pose: "celebrate",
         voiceKey: "restored",
-        text: "The Astro-Tablet is 100 percent restored! Click Start Final Quiz to earn your medal.",
-        playTyping: false,
+        tagKey: "tagSuccess",
+        playTypingFallback: false,
       });
     });
 
@@ -629,32 +663,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const targetScreen = btn.getAttribute("data-target");
       showScreen(targetScreen);
 
-      if (targetScreen === "screen-pod-shape") {
-        updateCosmoInstruction({
-          pose: "welcome",
-          voiceKey: "pod1Intro",
-          text: "Open all three clue cards first to unlock the Earth model selector.",
-        });
-      } else if (targetScreen === "screen-pod-layers") {
-        requestAnimationFrame(() => updateAllPod2LeaderLines());
-        updateCosmoInstruction({
-          pose: "welcome",
-          voiceKey: "pod2Intro",
-          text: "Drag or tap each layer label onto the matching pointer of the Earth diagrams.",
-        });
+      const popupMap = {
+        "screen-pod-shape": "pod1Intro",
+        "screen-pod-layers": "pod2Intro",
+        "screen-pod-orbit": "pod3Intro",
+      };
+      const voiceKey = popupMap[targetScreen];
+
+      if (targetScreen === "screen-pod-layers") {
+        schedulePod2LeaderLines();
       } else if (targetScreen === "screen-pod-orbit") {
-        positionEarthOnOrbit(state.podOrbit.angle);
-        updateCosmoInstruction({
-          pose: "welcome",
-          voiceKey: "pod3Intro",
-          text: "Notice how Earth's dark shadow always points directly away from the Sun.",
-        });
+        requestAnimationFrame(() => positionEarthOnOrbit(state.podOrbit.angle));
+      }
+
+      if (voiceKey && !state.shownPopups.has(voiceKey)) {
+        state.shownPopups.add(voiceKey);
+        showCosmoPopup({ pose: "welcome", voiceKey, tagKey: "tagBriefing" });
+      } else if (voiceKey) {
+        setCosmoContext({ pose: "welcome", voiceKey, tagKey: "tagHelp" });
       }
     });
   });
 
-  function completePodAndReturn(podKey, nextMessage, winVoiceKey) {
-    if (!state.podsCompleted[podKey]) {
+  function completePodAndReturn(podKey, winVoiceKey) {
+    const isFirstTime = !state.podsCompleted[podKey];
+    if (isFirstTime) {
       state.podsCompleted[podKey] = true;
       window.soundFX.playSfx("cartridge");
       setTimeout(() => window.soundFX.playSfx("success"), 400);
@@ -665,87 +698,200 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       updateDashboardUI();
       showScreen("screen-dashboard");
-      updateCosmoInstruction({
-        pose: "celebrate",
-        voiceKey: winVoiceKey,
-        text: nextMessage,
-        playTyping: false,
-      });
+      if (isFirstTime) {
+        showCosmoPopup({
+          pose: "celebrate",
+          voiceKey: winVoiceKey,
+          tagKey: "tagSuccess",
+          playTypingFallback: false,
+        });
+      } else {
+        setCosmoContext({
+          pose: "celebrate",
+          voiceKey: winVoiceKey,
+          tagKey: "tagHelp",
+        });
+      }
     }, 850);
   }
 
   /* =========================================
-     SCREEN 4: POD 1 - HIGH CONTRAST & GATED MODEL
+     SCREEN 4: POD 1 - CLUES & MODEL CHOICE
   ========================================= */
   const btnChooseFlat = document.getElementById("btn-choose-flat");
   const btnChooseSphere = document.getElementById("btn-choose-sphere");
   const shapeFeedback = document.getElementById("shape-verdict-feedback");
   const modelChoiceSection = document.getElementById("model-choice-section");
 
+  function renderPod1UI() {
+    const p1 = dict().pod1;
+    const total = state.podShape.inspectedClues.size;
+    document.getElementById("shape-evidence-counter").textContent =
+      p1.counter(total);
+
+    ["ship", "shadow", "satellite"].forEach((key) => {
+      const opened = state.podShape.inspectedClues.has(key);
+      const clueData = p1.clues[key];
+      const textEl = document.getElementById(`clue-text-${key}`);
+      const badgeEl = document.getElementById(`clue-badge-${key}`);
+      const btnEl = document.querySelector(
+        `.btn-inspect-clue[data-clue="${key}"]`,
+      );
+      const cardEl = btnEl.closest(".evidence-card");
+
+      textEl.textContent = opened ? clueData.detail : clueData.locked;
+      badgeEl.textContent = opened ? p1.badgeOpened : p1.badgeUnopened;
+      btnEl.textContent = opened ? p1.btnOpened : clueData.openBtn;
+      cardEl.classList.toggle("is-opened", opened);
+      cardEl.classList.toggle("is-unopened", !opened);
+    });
+
+    if (total === 3) {
+      modelChoiceSection.classList.remove("is-hidden");
+    }
+
+    if (state.podShape.feedbackState === "wrong") {
+      shapeFeedback.textContent = p1.flatWrong;
+    } else if (state.podShape.feedbackState === "correct") {
+      shapeFeedback.textContent = p1.sphereCorrect;
+      btnChooseSphere.classList.add("is-correct");
+    } else {
+      shapeFeedback.textContent = p1.modelPrompt;
+    }
+  }
+
   document.querySelectorAll(".btn-inspect-clue").forEach((btn) => {
     btn.addEventListener("click", () => {
       const clueKey = btn.getAttribute("data-clue");
+      const alreadyOpen = state.podShape.inspectedClues.has(clueKey);
       window.soundFX.playSfx("grab");
 
       state.podShape.inspectedClues.add(clueKey);
-      document.getElementById(`clue-text-${clueKey}`).textContent =
-        clueDetails[clueKey];
-      document.getElementById(`clue-badge-${clueKey}`).textContent =
-        "CLUE OPENED";
-      btn.textContent = "OPENED";
+      renderPod1UI();
 
-      const card = btn.closest(".evidence-card");
-      card.classList.remove("is-unopened");
-      card.classList.add("is-opened");
-
-      const total = state.podShape.inspectedClues.size;
-      document.getElementById("shape-evidence-counter").textContent =
-        `${total} OF 3 CLUES OPENED`;
-
-      if (total === 3) {
+      if (!alreadyOpen && state.podShape.inspectedClues.size === 3) {
         window.soundFX.playSfx("place");
-        modelChoiceSection.classList.remove("is-hidden");
+        setCosmoContext({
+          pose: "thinking",
+          voiceKey: "pod1Clues",
+          tagKey: "tagHelp",
+        });
+        window.soundFX.playVoice("pod1Clues");
+
+        modelChoiceSection.classList.remove("pulse-attention");
+        void modelChoiceSection.offsetWidth;
+        modelChoiceSection.classList.add("pulse-attention");
+
         setTimeout(() => {
           modelChoiceSection.scrollIntoView({
             behavior: "smooth",
             block: "nearest",
           });
-        }, 150);
-        updateCosmoInstruction({
-          pose: "thinking",
-          voiceKey: "pod1Clues",
-          text: "All three clues are open! Now select the proven Earth model below.",
-        });
+        }, 120);
       }
     });
   });
 
   btnChooseFlat.addEventListener("click", () => {
     window.soundFX.playSfx("wrong");
+    state.podShape.feedbackState = "wrong";
+    renderPod1UI();
     btnChooseFlat.classList.remove("is-shaking");
     void btnChooseFlat.offsetWidth;
     btnChooseFlat.classList.add("is-shaking");
-    shapeFeedback.textContent =
-      "On a flat disc, ships would shrink all at once instead of vanishing hull-first over the horizon. Try the spherical model.";
   });
 
   btnChooseSphere.addEventListener("click", () => {
-    btnChooseSphere.classList.add("is-correct");
-    shapeFeedback.textContent =
-      "Confirmed. Every clue proves Earth is a round sphere.";
-    completePodAndReturn(
-      "shape",
-      "Cartridge 1 is docked! Pod 02 is now unlocked on your dashboard.",
-      "pod1Win",
-    );
+    state.podShape.feedbackState = "correct";
+    renderPod1UI();
+    completePodAndReturn("shape", "pod1Win");
   });
 
   /* =========================================
-     SCREEN 5: POD 2 - DRAG/TAP + FORMATIVE FEEDBACK
+     SCREEN 5: POD 2 - DRAG/TAP + SVG LEADER LINES
   ========================================= */
   const cutawayLitOverlay = document.getElementById("cutaway-lit-img");
   const btnCompleteLayers = document.getElementById("btn-complete-layers");
   let activeDraggedChip = null;
+
+  function renderReadoutBox(group) {
+    const p2 = dict().pod2;
+    const readoutId =
+      group === "inner" ? "inner-zone-readout" : "outer-zone-readout";
+    const box = document.getElementById(readoutId);
+    const rState = state.podLayers.readout[group];
+
+    box.classList.remove("is-hint-warning");
+    if (rState.type === "ready") {
+      box.innerHTML = `
+        <strong class="readout-title">${group === "inner" ? p2.innerReadyTitle : p2.outerReadyTitle}</strong>
+        <p class="data-text">${group === "inner" ? p2.innerReadyDesc : p2.outerReadyDesc}</p>
+      `;
+    } else if (rState.type === "match" && rState.zone) {
+      const info = p2.layers[group][rState.zone];
+      box.innerHTML = `
+        <strong class="readout-title">${info.title}</strong>
+        <p class="data-text">${info.desc}</p>
+      `;
+    } else if (rState.type === "wrong" && rState.zone) {
+      const hint = p2.wrongHints[group][rState.zone];
+      box.classList.add("is-hint-warning");
+      box.innerHTML = `
+        <strong class="readout-title">${hint.title}</strong>
+        <p class="data-text">${hint.desc}</p>
+      `;
+    }
+  }
+
+  function renderPod2UI() {
+    const p2 = dict().pod2;
+
+    document.querySelectorAll(".drag-chip").forEach((chip) => {
+      const group = chip.dataset.group;
+      const zone = chip.dataset.zone;
+      chip.textContent = p2.layers[group][zone].label;
+      const isMatched =
+        group === "inner"
+          ? state.podLayers.matchedInner.has(zone)
+          : state.podLayers.matchedOuter.has(zone);
+      chip.classList.toggle("is-placed", isMatched);
+    });
+
+    document.querySelectorAll(".drop-target").forEach((target) => {
+      const group = target.dataset.group;
+      const zone = target.dataset.zone;
+      const isMatched =
+        group === "inner"
+          ? state.podLayers.matchedInner.has(zone)
+          : state.podLayers.matchedOuter.has(zone);
+
+      target.classList.toggle("is-matched", isMatched);
+      const labelText = isMatched
+        ? p2.layers[group][zone].label
+        : p2.defaultTargets[zone];
+      target.innerHTML = `<span>${labelText}</span>`;
+    });
+
+    cutawayLitOverlay.classList.toggle(
+      "is-visible",
+      state.podLayers.matchedInner.size === 4,
+    );
+
+    const totalMatched =
+      state.podLayers.matchedInner.size + state.podLayers.matchedOuter.size;
+    document.getElementById("layers-progress-pill").textContent =
+      p2.progress(totalMatched);
+    document.getElementById("layers-complete-hint").textContent =
+      totalMatched === 8 ? p2.hintComplete : p2.hintIncomplete;
+    btnCompleteLayers.disabled = totalMatched < 8;
+
+    renderReadoutBox("inner");
+    renderReadoutBox("outer");
+
+    if (state.activeScreen === "screen-pod-layers") {
+      requestAnimationFrame(() => updateAllPod2LeaderLines());
+    }
+  }
 
   function drawArenaLeaderLines(arenaId, diagramBoxId, svgId) {
     const arena = document.getElementById(arenaId);
@@ -754,18 +900,31 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!arena || !diagramBox || !svg) return;
 
     const arenaRect = arena.getBoundingClientRect();
-    const imgEl = diagramBox.querySelector("img");
-    const imgRect = imgEl
-      ? imgEl.getBoundingClientRect()
-      : diagramBox.getBoundingClientRect();
-    if (arenaRect.width === 0 || arenaRect.height === 0) return;
+    if (arenaRect.width < 10 || arenaRect.height < 10) return;
 
-    svg.setAttribute("viewBox", `0 0 ${arenaRect.width} ${arenaRect.height}`);
+    const baseImg = diagramBox.querySelector(
+      ".diagram-asset-img:not(.cutaway-lit-overlay)",
+    );
+    const rawImgRect = baseImg ? baseImg.getBoundingClientRect() : null;
+    const imgRect =
+      rawImgRect && rawImgRect.width > 10 && rawImgRect.height > 10
+        ? rawImgRect
+        : diagramBox.getBoundingClientRect();
+
+    const w = arenaRect.width.toFixed(1);
+    const h = arenaRect.height.toFixed(1);
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("preserveAspectRatio", "none");
     svg.innerHTML = "";
 
-    const targets = arena.querySelectorAll(".drop-target");
-    targets.forEach((target) => {
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    arena.querySelectorAll(".drop-target").forEach((target) => {
       const tRect = target.getBoundingClientRect();
+      if (tRect.width === 0 || tRect.height === 0) return;
+
       const side = target.dataset.side;
       const pinXRatio = parseFloat(target.dataset.pinX || "0.5");
       const pinYRatio = parseFloat(target.dataset.pinY || "0.5");
@@ -780,27 +939,61 @@ document.addEventListener("DOMContentLoaded", () => {
       const endX = imgRect.left - arenaRect.left + imgRect.width * pinXRatio;
       const endY = imgRect.top - arenaRect.top + imgRect.height * pinYRatio;
 
-      const line = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "line",
+      // Dark casing beneath the dashed line so it remains crisp over artwork
+      const casing = document.createElementNS(svgNS, "line");
+      casing.setAttribute("x1", startX.toFixed(1));
+      casing.setAttribute("y1", startY.toFixed(1));
+      casing.setAttribute("x2", endX.toFixed(1));
+      casing.setAttribute("y2", endY.toFixed(1));
+      casing.setAttribute("stroke", "rgba(5, 8, 20, 0.85)");
+      casing.setAttribute("stroke-width", "5.5");
+      casing.setAttribute("stroke-linecap", "round");
+      if (!isMatched) casing.setAttribute("stroke-dasharray", "7 5");
+      casing.setAttribute(
+        "class",
+        `leader-line-casing${isMatched ? " is-matched" : ""}`,
       );
+      svg.appendChild(casing);
+
+      // Visible dashed (or solid teal when matched) pointer line
+      const line = document.createElementNS(svgNS, "line");
       line.setAttribute("x1", startX.toFixed(1));
       line.setAttribute("y1", startY.toFixed(1));
       line.setAttribute("x2", endX.toFixed(1));
       line.setAttribute("y2", endY.toFixed(1));
+      line.setAttribute("stroke", isMatched ? "#5BC0BE" : "#F4A261");
+      line.setAttribute("stroke-width", "2.8");
+      line.setAttribute("stroke-linecap", "round");
+      line.setAttribute("fill", "none");
+      if (!isMatched) line.setAttribute("stroke-dasharray", "7 5");
       line.setAttribute(
         "class",
         `leader-line${isMatched ? " is-matched" : ""}`,
       );
       svg.appendChild(line);
 
-      const dot = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle",
+      // Anchor dot on the drop-target box edge
+      const anchorDot = document.createElementNS(svgNS, "circle");
+      anchorDot.setAttribute("cx", startX.toFixed(1));
+      anchorDot.setAttribute("cy", startY.toFixed(1));
+      anchorDot.setAttribute("r", "3.5");
+      anchorDot.setAttribute("fill", isMatched ? "#5BC0BE" : "#F4A261");
+      anchorDot.setAttribute("stroke", "#050814");
+      anchorDot.setAttribute("stroke-width", "1.8");
+      anchorDot.setAttribute(
+        "class",
+        `leader-dot-anchor${isMatched ? " is-matched" : ""}`,
       );
+      svg.appendChild(anchorDot);
+
+      // Target pointer dot on the Earth diagram
+      const dot = document.createElementNS(svgNS, "circle");
       dot.setAttribute("cx", endX.toFixed(1));
       dot.setAttribute("cy", endY.toFixed(1));
-      dot.setAttribute("r", "4.5");
+      dot.setAttribute("r", "5.5");
+      dot.setAttribute("fill", isMatched ? "#5BC0BE" : "#FACC15");
+      dot.setAttribute("stroke", "#050814");
+      dot.setAttribute("stroke-width", "2.2");
       dot.setAttribute("class", `leader-dot${isMatched ? " is-matched" : ""}`);
       svg.appendChild(dot);
     });
@@ -819,78 +1012,87 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  function schedulePod2LeaderLines() {
+    updateAllPod2LeaderLines();
+    requestAnimationFrame(() => updateAllPod2LeaderLines());
+    setTimeout(() => updateAllPod2LeaderLines(), 180);
+    setTimeout(() => updateAllPod2LeaderLines(), 450);
+  }
+
+  document
+    .querySelectorAll("#inner-diagram-box img, #outer-diagram-box img")
+    .forEach((img) => {
+      img.addEventListener("load", () => {
+        if (state.activeScreen === "screen-pod-layers")
+          schedulePod2LeaderLines();
+      });
+    });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const pod2Observer = new ResizeObserver(() => {
+      if (state.activeScreen === "screen-pod-layers") {
+        requestAnimationFrame(() => updateAllPod2LeaderLines());
+      }
+    });
+    [
+      "inner-arena",
+      "outer-arena",
+      "inner-diagram-box",
+      "outer-diagram-box",
+    ].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) pod2Observer.observe(el);
+    });
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (state.activeScreen === "screen-pod-layers")
+        updateAllPod2LeaderLines();
+    });
+  }
+
   function handleWrongZoneAttempt(targetEl) {
     window.soundFX.playSfx("wrong");
     targetEl.classList.remove("is-shaking");
     void targetEl.offsetWidth;
     targetEl.classList.add("is-shaking");
 
-    const targetGroup = targetEl.dataset.group;
-    const targetZone = targetEl.dataset.zone;
-    const readoutId =
-      targetGroup === "inner" ? "inner-zone-readout" : "outer-zone-readout";
-    const readoutBox = document.getElementById(readoutId);
-    const hint = wrongDropHints[targetGroup]?.[targetZone];
-
-    if (readoutBox && hint) {
-      readoutBox.classList.add("is-hint-warning");
-      readoutBox.innerHTML = `
-        <strong class="readout-title">${hint.title}</strong>
-        <p class="data-text">${hint.desc}</p>
-      `;
-    }
+    const group = targetEl.dataset.group;
+    const zone = targetEl.dataset.zone;
+    state.podLayers.readout[group] = { type: "wrong", zone };
+    renderReadoutBox(group);
   }
 
-  function handleZoneMatch(group, zone, targetEl) {
-    const info = layerZoneDetails[group][zone];
+  function handleZoneMatch(group, zone) {
     window.soundFX.playSfx("place");
-
-    targetEl.classList.add("is-matched");
-    targetEl.innerHTML = `<span>${info.label}</span>`;
-    updateAllPod2LeaderLines();
-
-    const chipEl = document.querySelector(
-      `.drag-chip[data-group="${group}"][data-zone="${zone}"]`,
-    );
-    if (chipEl) {
-      chipEl.classList.add("is-placed");
-      chipEl.classList.remove("is-selected-chip");
-    }
-    state.podLayers.selectedChip = null;
-
-    const readoutId =
-      group === "inner" ? "inner-zone-readout" : "outer-zone-readout";
-    const readoutBox = document.getElementById(readoutId);
-    readoutBox.classList.remove("is-hint-warning");
-    readoutBox.innerHTML = `
-      <strong class="readout-title">${info.title}</strong>
-      <p class="data-text">${info.desc}</p>
-    `;
-
     if (group === "inner") {
       state.podLayers.matchedInner.add(zone);
-      if (state.podLayers.matchedInner.size === 4) {
-        cutawayLitOverlay.classList.add("is-visible");
-      }
     } else {
       state.podLayers.matchedOuter.add(zone);
     }
 
+    document
+      .querySelectorAll(".drag-chip")
+      .forEach((c) => c.classList.remove("is-selected-chip"));
+    state.podLayers.selectedChip = null;
+    state.podLayers.readout[group] = { type: "match", zone };
+
+    renderPod2UI();
+    schedulePod2LeaderLines();
+
     const totalMatched =
       state.podLayers.matchedInner.size + state.podLayers.matchedOuter.size;
-    document.getElementById("layers-progress-pill").textContent =
-      `${totalMatched} OF 8 ZONES MATCHED`;
-
     if (totalMatched === 8) {
-      btnCompleteLayers.disabled = false;
-      document.getElementById("layers-complete-hint").textContent =
-        "All 8 layers matched accurately. Restore Cartridge 2 to your Astro-Tablet.";
-      updateCosmoInstruction({
+      setCosmoContext({
         pose: "celebrate",
         voiceKey: "pod2Ready",
-        text: "Every layer and sphere is mapped! Press Restore Cartridge 2 below.",
-        playTyping: false,
+        tagKey: "tagHelp",
       });
+      window.soundFX.playVoice("pod2Ready");
+      btnCompleteLayers.classList.remove("pulse-attention");
+      void btnCompleteLayers.offsetWidth;
+      btnCompleteLayers.classList.add("pulse-attention");
     }
   }
 
@@ -944,7 +1146,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dragGroup === target.dataset.group &&
         dragZone === target.dataset.zone
       ) {
-        handleZoneMatch(dragGroup, dragZone, target);
+        handleZoneMatch(dragGroup, dragZone);
       } else {
         handleWrongZoneAttempt(target);
       }
@@ -963,7 +1165,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dragGroup === target.dataset.group &&
         dragZone === target.dataset.zone
       ) {
-        handleZoneMatch(dragGroup, dragZone, target);
+        handleZoneMatch(dragGroup, dragZone);
       } else {
         handleWrongZoneAttempt(target);
       }
@@ -971,15 +1173,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   btnCompleteLayers.addEventListener("click", () => {
-    completePodAndReturn(
-      "layers",
-      "Cartridge 2 is docked! Pod 03 is now unlocked on your dashboard.",
-      "pod2Win",
-    );
+    completePodAndReturn("layers", "pod2Win");
   });
 
   /* =========================================
-     SCREEN 6: POD 3 - SUN-TRACKING ORBIT & SHADOW
+     SCREEN 6: POD 3 - ORBIT & SHADOW TRACKING
   ========================================= */
   const orbitStage = document.getElementById("orbit-stage");
   const earthCarrier = document.getElementById("orbit-earth-carrier");
@@ -1013,17 +1211,43 @@ document.addEventListener("DOMContentLoaded", () => {
     nightShade.style.transform = `rotate(${shadowAngleDeg}deg)`;
 
     const dayNumber = Math.max(1, Math.round((deg / 360) * 365) || 1);
-    orbitDayCounter.textContent = `DAY ${dayNumber} OF 365`;
+    orbitDayCounter.textContent = dict().pod3.dayCounter(dayNumber);
   }
 
-  function updateOrbitCheckpointCount() {
+  function renderPod3UI() {
+    const p3 = dict().pod3;
     const spinCount = state.podOrbit.rotationTested ? 1 : 0;
     const total = spinCount + state.podOrbit.visitedSeasons.size;
-    document.getElementById("orbit-progress-pill").textContent =
-      `${total} OF 5 CHECKPOINTS TESTED`;
 
-    if (total === 5) {
-      btnCompleteOrbit.disabled = false;
+    document.getElementById("orbit-progress-pill").textContent =
+      p3.progress(total);
+    btnToggleRotation.textContent = state.podOrbit.isSpinning
+      ? p3.rotPauseBtn
+      : p3.rotStartBtn;
+    btnCompleteOrbit.disabled = total < 5;
+
+    const dayNumber = Math.max(
+      1,
+      Math.round((state.podOrbit.angle / 360) * 365) || 1,
+    );
+    orbitDayCounter.textContent = p3.dayCounter(dayNumber);
+
+    const telTitle = document.getElementById("telemetry-title");
+    const telDesc = document.getElementById("telemetry-desc");
+
+    if (state.podOrbit.telemetry.type === "rotation") {
+      telTitle.textContent = p3.telRotTitle;
+      telDesc.textContent = p3.telRotDesc;
+    } else if (
+      state.podOrbit.telemetry.type === "season" &&
+      state.podOrbit.telemetry.seasonKey
+    ) {
+      const info = p3.seasons[state.podOrbit.telemetry.seasonKey];
+      telTitle.textContent = info.title;
+      telDesc.textContent = info.desc;
+    } else {
+      telTitle.textContent = p3.telReadyTitle;
+      telDesc.textContent = p3.telReadyDesc;
     }
   }
 
@@ -1031,18 +1255,10 @@ document.addEventListener("DOMContentLoaded", () => {
     window.soundFX.playSfx("click");
     state.podOrbit.isSpinning = !state.podOrbit.isSpinning;
     state.podOrbit.rotationTested = true;
+    state.podOrbit.telemetry = { type: "rotation", seasonKey: null };
 
     orbitEarthImg.classList.toggle("is-spinning", state.podOrbit.isSpinning);
-    btnToggleRotation.textContent = state.podOrbit.isSpinning
-      ? "PAUSE DAY AND NIGHT SPIN"
-      : "TEST DAY AND NIGHT SPIN";
-
-    document.getElementById("telemetry-title").textContent =
-      "24-HOUR AXIAL ROTATION ACTIVE";
-    document.getElementById("telemetry-desc").textContent =
-      "As Earth rotates, the side facing the central Sun experiences daytime while the shadow side points away.";
-
-    updateOrbitCheckpointCount();
+    renderPod3UI();
   });
 
   orbitSlider.addEventListener("input", (e) => {
@@ -1063,45 +1279,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
       state.podOrbit.visitedSeasons.add(seasonKey);
       btn.classList.add("is-visited");
-
-      const info = seasonDetails[seasonKey];
-      document.getElementById("telemetry-title").textContent = info.title;
-      document.getElementById("telemetry-desc").textContent = info.desc;
-
-      updateOrbitCheckpointCount();
+      state.podOrbit.telemetry = { type: "season", seasonKey };
+      renderPod3UI();
     });
   });
 
   btnCompleteOrbit.addEventListener("click", () => {
-    completePodAndReturn(
-      "orbit",
-      "All three cartridges are docked! Press Restore Astro-Tablet below the slots.",
-      "pod3Win",
-    );
+    completePodAndReturn("orbit", "pod3Win");
   });
 
   window.addEventListener("resize", () => {
-    if (
-      document
-        .getElementById("screen-pod-orbit")
-        .classList.contains("is-active")
-    ) {
+    if (state.activeScreen === "screen-pod-orbit") {
       positionEarthOnOrbit(state.podOrbit.angle);
     }
-    if (
-      document
-        .getElementById("screen-pod-layers")
-        .classList.contains("is-active")
-    ) {
+    if (state.activeScreen === "screen-pod-layers") {
       updateAllPod2LeaderLines();
     }
   });
 
   /* =========================================
-     SCREEN 7: FINAL 5-QUESTION QUIZ, RECAP & BADGE
+     SCREEN 7 & 8: QUIZ & DIRECT BADGE SCREEN
   ========================================= */
   const quizActiveBox = document.getElementById("quiz-active-box");
-  const quizResultBox = document.getElementById("quiz-result-box");
+  const quizFailBox = document.getElementById("quiz-fail-box");
   const quizQuestionText = document.getElementById("quiz-question-text");
   const quizOptionsList = document.getElementById("quiz-options-list");
   const quizFeedbackPanel = document.getElementById("quiz-feedback-panel");
@@ -1112,26 +1312,41 @@ document.addEventListener("DOMContentLoaded", () => {
     state.quiz.currentIndex = 0;
     state.quiz.score = 0;
     state.quiz.answered = false;
+    state.quiz.selectedIdx = null;
+    state.quiz.completedPassed = false;
 
     quizActiveBox.classList.remove("is-hidden");
-    quizResultBox.classList.add("is-hidden");
-    updateCosmoInstruction({
+    quizFailBox.classList.add("is-hidden");
+    setCosmoContext({
       pose: "thinking",
-      text: "Answer at least 4 out of 5 questions to unlock your Mission Recap and Medal.",
-      playTyping: false,
+      voiceKey: "restored",
+      tagKey: "tagHelp",
     });
-    renderQuizQuestion();
+    renderQuizUI();
   }
 
-  function renderQuizQuestion() {
-    const idx = state.quiz.currentIndex;
-    const item = quizQuestions[idx];
-    state.quiz.answered = false;
+  function renderQuizUI() {
+    const qData = dict().quiz;
+    const total = qData.questions.length;
 
-    document.getElementById("quiz-progress-label").textContent =
-      `QUESTION ${idx + 1} OF ${quizQuestions.length}`;
+    if (
+      state.activeScreen === "screen-quiz" &&
+      !quizFailBox.classList.contains("is-hidden")
+    ) {
+      document.getElementById("quiz-fail-score").textContent = qData.failScore(
+        state.quiz.score,
+        total,
+      );
+      return;
+    }
+
+    const idx = state.quiz.currentIndex;
+    const item = qData.questions[idx];
+    document.getElementById("quiz-progress-label").textContent = qData.progress(
+      idx + 1,
+      total,
+    );
     quizQuestionText.textContent = item.question;
-    quizFeedbackPanel.classList.add("is-hidden");
     quizOptionsList.innerHTML = "";
 
     item.options.forEach((optionText, optionIdx) => {
@@ -1139,94 +1354,92 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.type = "button";
       btn.className = "quiz-option-btn";
       btn.textContent = optionText;
-      btn.addEventListener("click", () => handleQuizAnswer(optionIdx, btn));
+
+      if (state.quiz.answered) {
+        btn.disabled = true;
+        if (optionIdx === item.correctIndex) {
+          btn.classList.add("is-correct");
+        } else if (optionIdx === state.quiz.selectedIdx) {
+          btn.classList.add("is-wrong");
+        }
+      } else {
+        btn.addEventListener("click", () => handleQuizAnswer(optionIdx));
+      }
+
       quizOptionsList.appendChild(btn);
     });
+
+    if (state.quiz.answered) {
+      const isCorrect = state.quiz.selectedIdx === item.correctIndex;
+      const prefix = isCorrect ? qData.correctPrefix : qData.wrongPrefix;
+      quizFeedbackText.textContent = `${prefix} ${item.explanation}`;
+      btnQuizNext.textContent =
+        idx < total - 1 ? qData.nextBtn : qData.viewResultsBtn;
+      quizFeedbackPanel.classList.remove("is-hidden");
+    } else {
+      quizFeedbackPanel.classList.add("is-hidden");
+    }
   }
 
-  function handleQuizAnswer(selectedIdx, clickedBtn) {
+  function handleQuizAnswer(selectedIdx) {
     if (state.quiz.answered) return;
     state.quiz.answered = true;
+    state.quiz.selectedIdx = selectedIdx;
 
-    const item = quizQuestions[state.quiz.currentIndex];
-    const isCorrect = selectedIdx === item.correctIndex;
-    const allBtns = quizOptionsList.querySelectorAll(".quiz-option-btn");
-
-    allBtns.forEach((btn, i) => {
-      btn.disabled = true;
-      if (i === item.correctIndex) {
-        btn.classList.add("is-correct");
-      }
-    });
-
-    if (isCorrect) {
+    const item = dict().quiz.questions[state.quiz.currentIndex];
+    if (selectedIdx === item.correctIndex) {
       state.quiz.score += 1;
       window.soundFX.playSfx("success");
-      quizFeedbackText.textContent = `Correct. ${item.explanation}`;
     } else {
-      clickedBtn.classList.add("is-wrong");
       window.soundFX.playSfx("wrong");
-      quizFeedbackText.textContent = `Not quite. ${item.explanation}`;
     }
 
-    btnQuizNext.textContent =
-      state.quiz.currentIndex < quizQuestions.length - 1
-        ? "NEXT QUESTION"
-        : "VIEW RESULTS";
-    quizFeedbackPanel.classList.remove("is-hidden");
+    renderQuizUI();
+  }
+
+  function renderBadgeUI() {
+    const bData = dict().badge;
+    const total = dict().quiz.questions.length;
+    document.getElementById("final-score-pill").textContent = bData.score(
+      state.quiz.score,
+      total,
+    );
   }
 
   btnQuizNext.addEventListener("click", () => {
     window.soundFX.playSfx("click");
-    if (state.quiz.currentIndex < quizQuestions.length - 1) {
+    const total = dict().quiz.questions.length;
+
+    if (state.quiz.currentIndex < total - 1) {
       state.quiz.currentIndex += 1;
-      renderQuizQuestion();
-    } else {
-      showQuizResults();
-    }
-  });
-
-  function showQuizResults() {
-    quizActiveBox.classList.add("is-hidden");
-    quizResultBox.classList.remove("is-hidden");
-
-    const passed = state.quiz.score >= 4;
-    const resultTitle = document.getElementById("quiz-result-title");
-    const resultMessage = document.getElementById("quiz-result-message");
-    const btnViewBadge = document.getElementById("btn-view-badge");
-    const summaryBox = document.getElementById("quiz-learning-summary");
-
-    document.getElementById("quiz-score-summary").textContent =
-      `SCORE ${state.quiz.score} OF ${quizQuestions.length}`;
-
-    if (passed) {
+      state.quiz.answered = false;
+      state.quiz.selectedIdx = null;
+      renderQuizUI();
+    } else if (state.quiz.score >= 4) {
+      state.quiz.completedPassed = true;
       window.soundFX.playSfx("success");
-      resultTitle.textContent = "MISSION ACCOMPLISHED";
-      resultMessage.textContent =
-        "Review your expedition discoveries below before claiming your official medal.";
-      summaryBox.classList.remove("is-hidden");
-      btnViewBadge.classList.remove("is-hidden");
-      updateCosmoInstruction({
+      renderBadgeUI();
+      showScreen("screen-badge-complete");
+      setCosmoContext({
         pose: "celebrate",
         voiceKey: "quizPass",
-        text: "Mission accomplished, Cadet! Review what you discovered and claim your medal.",
-        playTyping: false,
+        tagKey: "tagSuccess",
       });
+      window.soundFX.playVoice("quizPass");
     } else {
       window.soundFX.playSfx("wrong");
-      resultTitle.textContent = "ALMOST THERE CADET";
-      resultMessage.textContent =
-        "You need at least 4 correct answers to unlock the mission summary and medal. Try again.";
-      summaryBox.classList.add("is-hidden");
-      btnViewBadge.classList.add("is-hidden");
-      updateCosmoInstruction({
+      quizActiveBox.classList.add("is-hidden");
+      quizFailBox.classList.remove("is-hidden");
+      document.getElementById("quiz-fail-score").textContent =
+        dict().quiz.failScore(state.quiz.score, total);
+      showCosmoPopup({
         pose: "thinking",
         voiceKey: "quizFail",
-        text: "Almost there, Cadet! Review your notes and try the quiz one more time.",
-        playTyping: false,
+        tagKey: "tagHelp",
+        playTypingFallback: false,
       });
     }
-  }
+  });
 
   document.getElementById("btn-open-quiz").addEventListener("click", () => {
     window.soundFX.playSfx("click");
@@ -1245,27 +1458,94 @@ document.addEventListener("DOMContentLoaded", () => {
       window.soundFX.playSfx("click");
       updateDashboardUI();
       showScreen("screen-dashboard");
+      setCosmoContext({
+        pose: "thinking",
+        voiceKey: "restored",
+        tagKey: "tagHelp",
+      });
     });
 
   /* =========================================
-     MASTER BADGE MODAL & RESTART
+     RETURN TO HOME FROM BADGE SCREEN
   ========================================= */
-  const badgeModal = document.getElementById("badge-modal");
+  const btnBadgeHome = document.getElementById("btn-badge-home");
 
-  document.getElementById("btn-view-badge").addEventListener("click", () => {
-    window.soundFX.playSfx("success");
-    badgeModal.classList.remove("is-hidden");
-  });
-
-  document.getElementById("btn-close-badge").addEventListener("click", () => {
+  function resetMissionToHome() {
     window.soundFX.playSfx("click");
-    badgeModal.classList.add("is-hidden");
-  });
+    window.soundFX.stopVoice();
+    closeCosmoPopup();
 
-  document
-    .getElementById("btn-restart-mission")
-    .addEventListener("click", () => {
-      window.soundFX.playSfx("click");
-      window.location.reload();
+    state.introStep = 0;
+    state.tabletRestored = false;
+    state.shownPopups.clear();
+    state.podsCompleted = { shape: false, layers: false, orbit: false };
+    state.podShape.inspectedClues.clear();
+    state.podShape.feedbackState = "prompt";
+    state.podLayers.matchedInner.clear();
+    state.podLayers.matchedOuter.clear();
+    state.podLayers.selectedChip = null;
+    state.podLayers.readout = {
+      inner: { type: "ready", zone: null },
+      outer: { type: "ready", zone: null },
+    };
+    state.podOrbit = {
+      rotationTested: false,
+      isSpinning: false,
+      visitedSeasons: new Set(),
+      angle: 0,
+      telemetry: { type: "ready", seasonKey: null },
+    };
+    state.quiz = {
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      selectedIdx: null,
+      completedPassed: false,
+    };
+
+    modelChoiceSection.classList.add("is-hidden");
+    modelChoiceSection.classList.remove("pulse-attention");
+    btnChooseSphere.classList.remove("is-correct");
+    btnChooseFlat.classList.remove("is-shaking");
+    btnCompleteLayers.classList.remove("pulse-attention");
+    document
+      .querySelectorAll(".drag-chip")
+      .forEach((chip) => chip.classList.remove("is-selected-chip"));
+    document
+      .querySelectorAll(".season-btn")
+      .forEach((btn) => btn.classList.remove("is-visited"));
+    orbitEarthImg.classList.remove("is-spinning");
+    orbitSlider.value = "0";
+    quizActiveBox.classList.remove("is-hidden");
+    quizFailBox.classList.add("is-hidden");
+
+    renderIntroTextOnly();
+    updateDashboardUI();
+    renderPod1UI();
+    renderPod2UI();
+    renderPod3UI();
+    renderQuizUI();
+    setCosmoContext({
+      pose: "welcome",
+      voiceKey: "start",
+      tagKey: "tagBriefing",
     });
+    showScreen("screen-start");
+  }
+
+  if (btnBadgeHome) {
+    btnBadgeHome.addEventListener("click", resetMissionToHome);
+  }
+
+  /* =========================================
+     INITIAL BOOT
+  ========================================= */
+  applyLanguage(state.lang, false);
+  window.soundFX.playBgm("lobby");
+  showScreen("screen-start");
+  setCosmoContext({
+    pose: "welcome",
+    voiceKey: "start",
+    tagKey: "tagBriefing",
+  });
 });

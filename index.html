@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@700;800;900&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
 
@@ -18,9 +18,13 @@
     <!-- PORTRAIT ORIENTATION LOCK OVERLAY -->
     <div id="portrait-lock-overlay" class="portrait-lock-overlay" role="alert">
       <div class="paper-card portrait-lock-card">
-        <span class="section-tag">DISPLAY ORIENTATION</span>
-        <h2 class="panel-title">ROTATE TO LANDSCAPE</h2>
-        <p class="narrative-text">
+        <span class="section-tag" data-i18n="portrait.tag"
+          >DISPLAY ORIENTATION</span
+        >
+        <h2 class="panel-title" data-i18n="portrait.title">
+          ROTATE TO LANDSCAPE
+        </h2>
+        <p class="narrative-text" data-i18n="portrait.desc">
           Please turn your device sideways into landscape mode to launch the
           Astro-Tablet simulation.
         </p>
@@ -32,64 +36,83 @@
       <!-- Persistent Dynamic Backdrop -->
       <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
 
-      <!-- INTEGRATED TOP COMMAND & ENLARGED COSMO INSTRUCTION BAR (NO OVERLAY) -->
-      <header id="mission-header" class="mission-header">
-        <div class="header-top-row">
-          <div class="header-left-group">
+      <!-- CLEAN TOP COMMAND BAR (NO PERMANENT COSMO STRIP) -->
+      <header id="mission-header" class="mission-header is-minimal-header">
+        <div class="header-left-group">
+          <!-- Language Toggle (Top-Left) -->
+          <div class="lang-switch" role="group" aria-label="Language selector">
             <button
-              id="btn-nav-dashboard"
-              class="btn-secondary btn-small is-hidden"
+              class="lang-btn is-active"
+              data-lang="en"
               type="button"
+              aria-pressed="true"
             >
-              MISSION CONTROL
+              EN
             </button>
-            <div id="topbar-status-group" class="topbar-status is-hidden">
-              <span class="status-label">ASTRO-TABLET</span>
-              <span id="topbar-cartridge-count" class="status-pill"
-                >0 OF 3 CARTRIDGES</span
-              >
-            </div>
+            <button
+              class="lang-btn"
+              data-lang="tr"
+              type="button"
+              aria-pressed="false"
+            >
+              TR
+            </button>
           </div>
 
-          <!-- Clean Trigger Button Only (Pop-up Opens Centered on Screen) -->
+          <button
+            id="btn-nav-dashboard"
+            class="btn-secondary btn-small is-hidden"
+            type="button"
+            data-i18n="nav.missionControl"
+          >
+            MISSION CONTROL
+          </button>
+
+          <div id="topbar-status-group" class="topbar-status is-hidden">
+            <span class="status-label" data-i18n="nav.astroTablet"
+              >ASTRO-TABLET</span
+            >
+            <span id="topbar-cartridge-count" class="status-pill"
+              >0 OF 3 CARTRIDGES</span
+            >
+          </div>
+        </div>
+
+        <div class="header-right-group">
+          <!-- Cosmo Help Trigger (Left of Settings) -->
+          <button
+            id="btn-cosmo-help"
+            class="audio-btn cosmo-help-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="cosmo-modal"
+          >
+            <img
+              src="assets/images/cosmo-welcome.png"
+              alt=""
+              class="cosmo-help-icon"
+              aria-hidden="true"
+            />
+            <span data-i18n="nav.cosmoBtn">COSMO</span>
+          </button>
+
+          <!-- Settings Trigger -->
           <button
             id="btn-toggle-settings"
             class="audio-btn settings-trigger-btn"
             type="button"
             aria-haspopup="dialog"
             aria-controls="settings-modal"
+            data-i18n="nav.settingsBtn"
           >
             SETTINGS
           </button>
         </div>
-
-        <!-- Integrated Enlarged Cosmo Instruction Strip -->
-        <div
-          id="cosmo-instruction-strip"
-          class="cosmo-instruction-strip is-hidden"
-          aria-live="polite"
-        >
-          <div class="cosmo-avatar-frame">
-            <img
-              id="cosmo-strip-img"
-              src="assets/images/cosmo-welcome.png"
-              alt="Commander Cosmo"
-              class="cosmo-strip-img"
-            />
-          </div>
-          <div class="cosmo-strip-content">
-            <span class="speaker-badge">COMMANDER COSMO</span>
-            <p id="cosmo-strip-text" class="narrative-text cosmo-strip-text">
-              Welcome aboard, Cadet! Press Start Mission to begin our Earth
-              expedition.
-            </p>
-          </div>
-        </div>
       </header>
 
-      <!-- SCROLLABLE WORKSPACE AREA BELOW HEADER -->
+      <!-- SCROLLABLE WORKSPACE AREA -->
       <main id="app" class="frame-scroll-area">
-        <!-- SCREEN 1: FULL-FRAME START HOMEPAGE -->
+        <!-- SCREEN 1: FULL-HEIGHT (80%) START HOMEPAGE -->
         <section id="screen-start" class="screen screen-start is-active">
           <div class="start-stage">
             <div class="start-visuals">
@@ -106,25 +129,38 @@
             </div>
 
             <div class="paper-card start-card">
-              <p class="eyebrow-tag">GRADE 5 SPACE SCIENCE EXPEDITION</p>
-              <h1 class="hero-title">EARTH EXPLORERS</h1>
-              <h2 class="hero-subtitle">MISSION BLUE PLANET</h2>
-              <p class="narrative-text start-desc">
+              <p class="eyebrow-tag" data-i18n="start.eyebrow">
+                GRADE 5 SPACE SCIENCE EXPEDITION
+              </p>
+              <h1 class="hero-title" data-i18n="start.title">
+                EARTH EXPLORERS
+              </h1>
+              <h2 class="hero-subtitle" data-i18n="start.subtitle">
+                MISSION BLUE PLANET
+              </h2>
+              <p class="narrative-text start-desc" data-i18n="start.desc">
                 Join Commander Cosmo aboard the Orbital Science Lab to
                 investigate Earth's shape, inner layers, and orbit around the
                 Sun.
               </p>
 
               <div class="start-roadmap-row">
-                <span class="roadmap-chip">01 EARTH SHAPE</span>
-                <span class="roadmap-chip">02 INNER LAYERS</span>
-                <span class="roadmap-chip">03 SOLAR ORBIT</span>
+                <span class="roadmap-chip" data-i18n="start.chip1"
+                  >01 EARTH SHAPE</span
+                >
+                <span class="roadmap-chip" data-i18n="start.chip2"
+                  >02 INNER LAYERS</span
+                >
+                <span class="roadmap-chip" data-i18n="start.chip3"
+                  >03 SOLAR ORBIT</span
+                >
               </div>
 
               <button
                 id="btn-start-mission"
                 class="btn-primary btn-large"
                 type="button"
+                data-i18n="start.cta"
               >
                 START MISSION
               </button>
@@ -141,7 +177,12 @@
               <span id="intro-step-indicator" class="step-pill"
                 >STEP 1 OF 3</span
               >
-              <button id="btn-skip-intro" class="btn-skip" type="button">
+              <button
+                id="btn-skip-intro"
+                class="btn-skip"
+                type="button"
+                data-i18n="intro.skip"
+              >
                 SKIP INTRO
               </button>
             </div>
@@ -176,8 +217,12 @@
             <div class="paper-card system-diagnostics-wide">
               <div class="card-header-row">
                 <div>
-                  <span class="section-tag">SYSTEM DIAGNOSTICS</span>
-                  <h2 class="panel-title">ASTRO-TABLET CORE MONITOR</h2>
+                  <span class="section-tag" data-i18n="dash.diagTag"
+                    >SYSTEM DIAGNOSTICS</span
+                  >
+                  <h2 class="panel-title" data-i18n="dash.diagTitle">
+                    ASTRO-TABLET CORE MONITOR
+                  </h2>
                 </div>
                 <span
                   id="tablet-integrity-label"
@@ -203,24 +248,36 @@
                   </p>
 
                   <div class="cartridge-slots-row">
-                    <div id="slot-indicator-1" class="slot-chip">
+                    <div
+                      id="slot-indicator-1"
+                      class="slot-chip"
+                      data-i18n="dash.slot1"
+                    >
                       SLOT 1 SHAPE
                     </div>
-                    <div id="slot-indicator-2" class="slot-chip">
+                    <div
+                      id="slot-indicator-2"
+                      class="slot-chip"
+                      data-i18n="dash.slot2"
+                    >
                       SLOT 2 LAYERS
                     </div>
-                    <div id="slot-indicator-3" class="slot-chip">
+                    <div
+                      id="slot-indicator-3"
+                      class="slot-chip"
+                      data-i18n="dash.slot3"
+                    >
                       SLOT 3 ORBIT
                     </div>
                   </div>
 
-                  <!-- RESTORE BUTTON DIRECTLY BELOW SLOT BUTTONS -->
                   <div class="restore-action-bar">
                     <button
                       id="btn-restore-tablet"
                       class="btn-primary btn-gold btn-restore"
                       type="button"
                       disabled
+                      data-i18n="dash.restoreBtn"
                     >
                       RESTORE ASTRO-TABLET
                     </button>
@@ -228,6 +285,7 @@
                       id="btn-open-quiz"
                       class="btn-primary is-hidden"
                       type="button"
+                      data-i18n="dash.openQuizBtn"
                     >
                       START FINAL QUIZ
                     </button>
@@ -238,20 +296,28 @@
 
             <!-- SEQUENTIAL 3 SCIENCE PODS SECTION -->
             <div class="pods-section-header">
-              <span class="section-tag">SEQUENTIAL EXPEDITION PODS</span>
-              <h3 class="panel-title">COMPLETE EACH POD ONE BY ONE</h3>
+              <span class="section-tag" data-i18n="dash.podsTag"
+                >SEQUENTIAL EXPEDITION PODS</span
+              >
+              <h3 class="panel-title" data-i18n="dash.podsTitle">
+                COMPLETE EACH POD ONE BY ONE
+              </h3>
             </div>
 
             <div class="pods-grid">
               <article class="paper-card pod-card" id="pod-card-shape">
                 <div class="pod-card-top">
-                  <span class="pod-number">POD 01</span>
+                  <span class="pod-number" data-i18n="dash.pod1.num"
+                    >POD 01</span
+                  >
                   <span id="pod-status-shape" class="pod-badge is-pending"
                     >READY TO LAUNCH</span
                   >
                 </div>
-                <h3 class="pod-title">EARTH'S TRUE SHAPE</h3>
-                <p class="data-text">
+                <h3 class="pod-title" data-i18n="dash.pod1.title">
+                  EARTH'S TRUE SHAPE
+                </h3>
+                <p class="data-text" data-i18n="dash.pod1.desc">
                   Inspect all three scientific evidence cards to prove the true
                   shape of our planet.
                 </p>
@@ -270,13 +336,17 @@
                 id="pod-card-layers"
               >
                 <div class="pod-card-top">
-                  <span class="pod-number">POD 02</span>
+                  <span class="pod-number" data-i18n="dash.pod2.num"
+                    >POD 02</span
+                  >
                   <span id="pod-status-layers" class="pod-badge is-locked"
                     >LOCKED POD</span
                   >
                 </div>
-                <h3 class="pod-title">LAYERS OF EARTH</h3>
-                <p class="data-text">
+                <h3 class="pod-title" data-i18n="dash.pod2.title">
+                  LAYERS OF EARTH
+                </h3>
+                <p class="data-text" data-i18n="dash.pod2.desc">
                   Drag or tap each layer name onto Earth's interior cutaway and
                   outer ecosystem spheres.
                 </p>
@@ -296,13 +366,17 @@
                 id="pod-card-orbit"
               >
                 <div class="pod-card-top">
-                  <span class="pod-number">POD 03</span>
+                  <span class="pod-number" data-i18n="dash.pod3.num"
+                    >POD 03</span
+                  >
                   <span id="pod-status-orbit" class="pod-badge is-locked"
                     >LOCKED POD</span
                   >
                 </div>
-                <h3 class="pod-title">SUN, EARTH AND ORBIT</h3>
-                <p class="data-text">
+                <h3 class="pod-title" data-i18n="dash.pod3.title">
+                  SUN, EARTH AND ORBIT
+                </h3>
+                <p class="data-text" data-i18n="dash.pod3.desc">
                   Observe Earth's 24-hour spin and yearly revolution with
                   real-time solar shadow tracking.
                 </p>
@@ -325,15 +399,18 @@
           <div class="pod-workspace">
             <div class="pod-header-banner paper-card">
               <div>
-                <span class="section-tag">POD 01 INVESTIGATION</span>
-                <h2 class="panel-title">EVIDENCE OF A SPHERICAL EARTH</h2>
+                <span class="section-tag" data-i18n="pod1.tag"
+                  >POD 01 INVESTIGATION</span
+                >
+                <h2 class="panel-title" data-i18n="pod1.title">
+                  EVIDENCE OF A SPHERICAL EARTH
+                </h2>
               </div>
               <span id="shape-evidence-counter" class="status-pill"
                 >0 OF 3 CLUES OPENED</span
               >
             </div>
 
-            <!-- Step 1: 3 High-Contrast Observation Cards -->
             <div class="evidence-grid">
               <article
                 class="paper-card evidence-card is-unopened"
@@ -350,7 +427,9 @@
                   >
                 </div>
                 <div class="evidence-body">
-                  <h3 class="sub-heading">CLUE 1 SHIPS AT SEA</h3>
+                  <h3 class="sub-heading" data-i18n="pod1.clues.ship.title">
+                    CLUE 1 SHIPS AT SEA
+                  </h3>
                   <p id="clue-text-ship" class="data-text">
                     Locked observation file. Tap below to reveal what happens
                     when ships sail far away.
@@ -380,7 +459,9 @@
                   >
                 </div>
                 <div class="evidence-body">
-                  <h3 class="sub-heading">CLUE 2 STICK SHADOWS</h3>
+                  <h3 class="sub-heading" data-i18n="pod1.clues.shadow.title">
+                    CLUE 2 STICK SHADOWS
+                  </h3>
                   <p id="clue-text-shadow" class="data-text">
                     Locked observation file. Tap below to compare noon stick
                     shadows across two cities.
@@ -410,7 +491,12 @@
                   >
                 </div>
                 <div class="evidence-body">
-                  <h3 class="sub-heading">CLUE 3 SATELLITE VIEW</h3>
+                  <h3
+                    class="sub-heading"
+                    data-i18n="pod1.clues.satellite.title"
+                  >
+                    CLUE 3 SATELLITE VIEW
+                  </h3>
                   <p id="clue-text-satellite" class="data-text">
                     Locked observation file. Tap below to inspect orbital
                     photographs taken from space.
@@ -426,13 +512,16 @@
               </article>
             </div>
 
-            <!-- Step 2: Hidden Until All 3 Clue Cards Are Opened -->
             <div
               id="model-choice-section"
               class="paper-card model-choice-panel is-hidden"
             >
-              <span class="section-tag">FINAL POD 01 CONCLUSION</span>
-              <h3 class="panel-title">SELECT THE PROVEN EARTH MODEL</h3>
+              <span class="section-tag" data-i18n="pod1.modelTag"
+                >FINAL POD 01 CONCLUSION</span
+              >
+              <h3 class="panel-title" data-i18n="pod1.modelTitle">
+                SELECT THE PROVEN EARTH MODEL
+              </h3>
               <p id="shape-verdict-feedback" class="narrative-text">
                 All clues are open. Choose the Earth model that matches every
                 scientific observation.
@@ -449,7 +538,9 @@
                     alt="Flat Disc Earth Model"
                     class="model-cutout-img"
                   />
-                  <span class="model-label">FLAT DISC MODEL</span>
+                  <span class="model-label" data-i18n="pod1.flatLabel"
+                    >FLAT DISC MODEL</span
+                  >
                 </button>
 
                 <button
@@ -462,7 +553,9 @@
                     alt="Spherical Globe Earth Model"
                     class="model-cutout-img"
                   />
-                  <span class="model-label">SPHERICAL GLOBE MODEL</span>
+                  <span class="model-label" data-i18n="pod1.sphereLabel"
+                    >SPHERICAL GLOBE MODEL</span
+                  >
                 </button>
               </div>
             </div>
@@ -474,8 +567,12 @@
           <div class="pod-workspace">
             <div class="pod-header-banner paper-card">
               <div>
-                <span class="section-tag">POD 02 INTERACTIVE MAPPING</span>
-                <h2 class="panel-title">DRAG OR TAP EARTH LAYERS</h2>
+                <span class="section-tag" data-i18n="pod2.tag"
+                  >POD 02 INTERACTIVE MAPPING</span
+                >
+                <h2 class="panel-title" data-i18n="pod2.title">
+                  DRAG OR TAP EARTH LAYERS
+                </h2>
               </div>
               <span id="layers-progress-pill" class="status-pill"
                 >0 OF 8 ZONES MATCHED</span
@@ -483,9 +580,11 @@
             </div>
 
             <div class="layers-dual-grid">
-              <!-- Left: Interior Cutaway Drag & Tap -->
+              <!-- Part A: Interior Layers -->
               <div class="paper-card scanner-card">
-                <h3 class="sub-heading">PART A INTERIOR LAYERS</h3>
+                <h3 class="sub-heading" data-i18n="pod2.partA">
+                  PART A INTERIOR LAYERS
+                </h3>
 
                 <div class="diagram-arena" id="inner-arena">
                   <svg
@@ -494,7 +593,6 @@
                     aria-hidden="true"
                   ></svg>
 
-                  <!-- Left Outer Drop Zones -->
                   <div class="drop-col drop-col-left">
                     <div
                       class="drop-target"
@@ -518,7 +616,6 @@
                     </div>
                   </div>
 
-                  <!-- Center Diagram Image -->
                   <div class="diagram-center-box" id="inner-diagram-box">
                     <img
                       id="cutaway-base-img"
@@ -534,7 +631,6 @@
                     />
                   </div>
 
-                  <!-- Right Outer Drop Zones -->
                   <div class="drop-col drop-col-right">
                     <div
                       class="drop-target"
@@ -559,7 +655,6 @@
                   </div>
                 </div>
 
-                <!-- Draggable / Tappable Chips for Interior Layers -->
                 <div class="drag-bank" id="inner-drag-bank">
                   <div
                     class="drag-chip"
@@ -606,9 +701,11 @@
                 </div>
               </div>
 
-              <!-- Right: Outer Spheres Drag & Tap -->
+              <!-- Part B: Outer Surface Spheres -->
               <div class="paper-card scanner-card">
-                <h3 class="sub-heading">PART B OUTER SURFACE SPHERES</h3>
+                <h3 class="sub-heading" data-i18n="pod2.partB">
+                  PART B OUTER SURFACE SPHERES
+                </h3>
 
                 <div class="diagram-arena" id="outer-arena">
                   <svg
@@ -617,7 +714,6 @@
                     aria-hidden="true"
                   ></svg>
 
-                  <!-- Left Outer Drop Zones -->
                   <div class="drop-col drop-col-left">
                     <div
                       class="drop-target"
@@ -641,7 +737,6 @@
                     </div>
                   </div>
 
-                  <!-- Center Diagram Image -->
                   <div class="diagram-center-box" id="outer-diagram-box">
                     <img
                       src="assets/images/outer-diorama.png"
@@ -650,7 +745,6 @@
                     />
                   </div>
 
-                  <!-- Right Outer Drop Zones -->
                   <div class="drop-col drop-col-right">
                     <div
                       class="drop-target"
@@ -675,7 +769,6 @@
                   </div>
                 </div>
 
-                <!-- Draggable / Tappable Chips for Outer Spheres -->
                 <div class="drag-bank" id="outer-drag-bank">
                   <div
                     class="drag-chip"
@@ -733,6 +826,7 @@
                 class="btn-primary btn-gold"
                 type="button"
                 disabled
+                data-i18n="pod2.completeBtn"
               >
                 RESTORE CARTRIDGE 2
               </button>
@@ -745,8 +839,10 @@
           <div class="pod-workspace">
             <div class="pod-header-banner paper-card">
               <div>
-                <span class="section-tag">POD 03 CELESTIAL SIMULATOR</span>
-                <h2 class="panel-title">
+                <span class="section-tag" data-i18n="pod3.tag"
+                  >POD 03 CELESTIAL SIMULATOR</span
+                >
+                <h2 class="panel-title" data-i18n="pod3.title">
                   EARTH ROTATION AND ORBITAL REVOLUTION
                 </h2>
               </div>
@@ -756,7 +852,6 @@
             </div>
 
             <div class="orbit-layout-grid">
-              <!-- Interactive Space Canvas -->
               <div class="paper-card orbit-stage-card">
                 <div id="orbit-stage" class="orbit-stage">
                   <svg
@@ -792,7 +887,10 @@
                 </div>
 
                 <div class="orbit-slider-row">
-                  <label for="orbit-angle-slider" class="data-text"
+                  <label
+                    for="orbit-angle-slider"
+                    class="data-text"
+                    data-i18n="pod3.orbitPosLabel"
                     >ORBIT POSITION</label
                   >
                   <input
@@ -808,10 +906,11 @@
                 </div>
               </div>
 
-              <!-- Controls & Telemetry Panel -->
               <div class="paper-card orbit-controls-card">
-                <h3 class="sub-heading">1 AXIAL ROTATION 24 HOURS</h3>
-                <p class="data-text">
+                <h3 class="sub-heading" data-i18n="pod3.rotHeading">
+                  1 AXIAL ROTATION 24 HOURS
+                </h3>
+                <p class="data-text" data-i18n="pod3.rotDesc">
                   The sunlit half of Earth always faces the Sun while the shadow
                   side points away into space.
                 </p>
@@ -825,8 +924,10 @@
 
                 <hr class="paper-divider" />
 
-                <h3 class="sub-heading">2 ORBITAL REVOLUTION 365 DAYS</h3>
-                <p class="data-text">
+                <h3 class="sub-heading" data-i18n="pod3.revHeading">
+                  2 ORBITAL REVOLUTION 365 DAYS
+                </h3>
+                <p class="data-text" data-i18n="pod3.revDesc">
                   Visit all four seasonal positions along Earth's yearly path
                   around the Sun.
                 </p>
@@ -836,6 +937,7 @@
                     data-angle="0"
                     data-season="march"
                     type="button"
+                    data-i18n="pod3.seasons.march.btn"
                   >
                     MARCH EQUINOX
                   </button>
@@ -844,6 +946,7 @@
                     data-angle="90"
                     data-season="june"
                     type="button"
+                    data-i18n="pod3.seasons.june.btn"
                   >
                     JUNE SOLSTICE
                   </button>
@@ -852,6 +955,7 @@
                     data-angle="180"
                     data-season="september"
                     type="button"
+                    data-i18n="pod3.seasons.september.btn"
                   >
                     SEPTEMBER EQUINOX
                   </button>
@@ -860,6 +964,7 @@
                     data-angle="270"
                     data-season="december"
                     type="button"
+                    data-i18n="pod3.seasons.december.btn"
                   >
                     DECEMBER SOLSTICE
                   </button>
@@ -880,6 +985,7 @@
                   class="btn-primary btn-gold"
                   type="button"
                   disabled
+                  data-i18n="pod3.completeBtn"
                 >
                   RESTORE CARTRIDGE 3
                 </button>
@@ -888,12 +994,14 @@
           </div>
         </section>
 
-        <!-- SCREEN 7: FINAL 5-QUESTION QUIZ & LEARNING RECAP -->
+        <!-- SCREEN 7: FINAL 5-QUESTION QUIZ & FAIL PATH -->
         <section id="screen-quiz" class="screen screen-quiz">
           <div class="quiz-container">
             <div id="quiz-active-box" class="paper-card quiz-card">
               <div class="quiz-header-row">
-                <span class="section-tag">FINAL MISSION EVALUATION</span>
+                <span class="section-tag" data-i18n="quiz.tag"
+                  >FINAL MISSION EVALUATION</span
+                >
                 <span id="quiz-progress-label" class="status-pill"
                   >QUESTION 1 OF 5</span
                 >
@@ -916,75 +1024,32 @@
               </div>
             </div>
 
-            <div
-              id="quiz-result-box"
-              class="paper-card quiz-result-card is-hidden"
-            >
-              <span id="quiz-result-tag" class="section-tag"
+            <div id="quiz-fail-box" class="paper-card quiz-fail-card is-hidden">
+              <span class="section-tag" data-i18n="quiz.failTag"
                 >EVALUATION COMPLETE</span
               >
-              <h2 id="quiz-result-title" class="hero-subtitle">
-                MISSION ACCOMPLISHED
+              <h2 class="hero-subtitle" data-i18n="quiz.failTitle">
+                ALMOST THERE CADET
               </h2>
-              <p id="quiz-score-summary" class="status-pill">SCORE 5 OF 5</p>
-              <p id="quiz-result-message" class="narrative-text">
-                Review your expedition discoveries below before claiming your
-                official medal.
+              <p id="quiz-fail-score" class="status-pill">SCORE 0 OF 5</p>
+              <p class="narrative-text" data-i18n="quiz.failMsg">
+                You need at least 4 correct answers to earn your Mission
+                Complete Medal. Review your notes and try again.
               </p>
-
-              <!-- MISSION LEARNING SUMMARY BEFORE BADGE -->
-              <div id="quiz-learning-summary" class="learning-summary-box">
-                <span class="section-tag">MISSION KNOWLEDGE RECAP</span>
-                <div class="summary-cards-grid">
-                  <div class="summary-item-card">
-                    <strong class="summary-item-title"
-                      >01 SPHERICAL EARTH</strong
-                    >
-                    <p class="data-text">
-                      Earth is a round sphere, proven by ships vanishing
-                      hull-first over the horizon, varying stick shadows, and
-                      space photos.
-                    </p>
-                  </div>
-
-                  <div class="summary-item-card">
-                    <strong class="summary-item-title"
-                      >02 EARTH LAYERS AND SPHERES</strong
-                    >
-                    <p class="data-text">
-                      Earth has four inner layers from crust to solid inner
-                      core, plus four outer spheres of air, life, water, and
-                      rock.
-                    </p>
-                  </div>
-
-                  <div class="summary-item-card">
-                    <strong class="summary-item-title"
-                      >03 ROTATION AND ORBIT</strong
-                    >
-                    <p class="data-text">
-                      Earth spins every 24 hours to create day and night, and
-                      orbits the Sun every 365 days to bring changing seasons.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
               <div class="result-actions-row">
                 <button
-                  id="btn-view-badge"
-                  class="btn-primary btn-gold"
+                  id="btn-retry-quiz"
+                  class="btn-primary"
                   type="button"
+                  data-i18n="quiz.retryBtn"
                 >
-                  CLAIM MASTER BADGE
-                </button>
-                <button id="btn-retry-quiz" class="btn-secondary" type="button">
                   RETRY QUIZ
                 </button>
                 <button
                   id="btn-result-dashboard"
                   class="btn-secondary"
                   type="button"
+                  data-i18n="quiz.backDashBtn"
                 >
                   MISSION CONTROL
                 </button>
@@ -992,9 +1057,194 @@
             </div>
           </div>
         </section>
+
+        <!-- SCREEN 8: DIRECT FINAL BADGE SCREEN (ONLY ONE RETURN HOME BUTTON BELOW) -->
+        <section
+          id="screen-badge-complete"
+          class="screen screen-badge-complete"
+        >
+          <div class="paper-card badge-complete-stage">
+            <div class="badge-visual-col">
+              <img
+                src="assets/images/master-badge.png"
+                alt="Mission Complete Medal"
+                class="final-badge-img float-slow"
+              />
+            </div>
+
+            <div class="badge-info-col">
+              <span class="section-tag" data-i18n="badge.certTag"
+                >OFFICIAL CERTIFICATION</span
+              >
+              <h2 class="hero-title badge-title" data-i18n="badge.title">
+                MISSION ACCOMPLISHED
+              </h2>
+              <span id="final-score-pill" class="status-pill badge-score-pill"
+                >SCORE 5 OF 5</span
+              >
+              <p class="narrative-text" data-i18n="badge.desc">
+                Awarded for restoring the Astro-Tablet and mastering Earth's
+                shape, layers, and orbit around the Sun.
+              </p>
+
+              <div class="learning-summary-box">
+                <span class="section-tag" data-i18n="badge.recapTag"
+                  >MISSION KNOWLEDGE RECAP</span
+                >
+                <div class="summary-cards-grid">
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap1.title"
+                      >01 SPHERICAL EARTH</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap1.desc">
+                      Earth is a round sphere, proven by ships vanishing
+                      hull-first over the horizon, varying stick shadows, and
+                      space photos.
+                    </p>
+                  </div>
+
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap2.title"
+                      >02 EARTH LAYERS AND SPHERES</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap2.desc">
+                      Earth has four inner layers from crust to solid inner
+                      core, plus four outer spheres of air, life, water, and
+                      rock.
+                    </p>
+                  </div>
+
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap3.title"
+                      >03 ROTATION AND ORBIT</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap3.desc">
+                      Earth spins every 24 hours to create day and night, and
+                      orbits the Sun every 365 days to bring changing seasons.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="badge-return-bar">
+            <button
+              id="btn-badge-home"
+              class="btn-primary btn-large"
+              type="button"
+              data-i18n="badge.homeBtn"
+            >
+              BACK TO HOME
+            </button>
+          </div>
+        </section>
       </main>
 
-      <!-- CENTERED SETTINGS & ACCESSIBILITY MODAL WITH BLURRED BACKDROP -->
+      <!-- FLOATING FULLSCREEN BUTTON (BOTTOM-RIGHT) -->
+      <button
+        id="btn-fullscreen"
+        class="fullscreen-btn"
+        type="button"
+        aria-label="FULLSCREEN"
+        title="FULLSCREEN"
+      >
+        <svg
+          id="fs-icon-enter"
+          class="fs-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg
+          id="fs-icon-exit"
+          class="fs-icon is-hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+          <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+        </svg>
+        <span id="fs-btn-label" class="fs-label">FULLSCREEN</span>
+      </button>
+
+      <!-- COSMO POP-UP MESSAGE MODAL (OPTION A) -->
+      <div
+        id="cosmo-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cosmo-modal-speaker"
+      >
+        <div class="paper-card cosmo-modal-card">
+          <div class="cosmo-modal-art">
+            <img
+              id="cosmo-modal-img"
+              src="assets/images/cosmo-welcome.png"
+              alt="Commander Cosmo"
+              class="cosmo-modal-img"
+            />
+          </div>
+          <div class="cosmo-modal-body">
+            <div class="cosmo-modal-header">
+              <span
+                id="cosmo-modal-speaker"
+                class="speaker-badge"
+                data-i18n="cosmo.speaker"
+                >COMMANDER COSMO</span
+              >
+              <span id="cosmo-modal-tag" class="status-pill"
+                >MISSION BRIEFING</span
+              >
+            </div>
+            <p id="cosmo-modal-text" class="narrative-text cosmo-modal-text">
+              Start with Pod 01 below. Each completed pod unlocks the next one.
+            </p>
+            <div class="cosmo-modal-actions">
+              <button
+                id="btn-cosmo-replay"
+                class="btn-secondary btn-small"
+                type="button"
+                data-i18n="cosmo.replay"
+              >
+                REPLAY VOICE
+              </button>
+              <button
+                id="btn-cosmo-gotit"
+                class="btn-primary"
+                type="button"
+                data-i18n="cosmo.gotIt"
+              >
+                GOT IT
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTERED SETTINGS & ACCESSIBILITY MODAL -->
       <div
         id="settings-modal"
         class="centered-modal is-hidden"
@@ -1004,8 +1254,14 @@
       >
         <div class="paper-card settings-modal-card">
           <div class="modal-top-header">
-            <span class="section-tag">AUDIO AND ACCESSIBILITY</span>
-            <h2 id="settings-modal-heading" class="panel-title">
+            <span class="section-tag" data-i18n="settings.tag"
+              >AUDIO AND ACCESSIBILITY</span
+            >
+            <h2
+              id="settings-modal-heading"
+              class="panel-title"
+              data-i18n="settings.title"
+            >
               MISSION SETTINGS
             </h2>
           </div>
@@ -1013,8 +1269,10 @@
           <div class="settings-list">
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-label">BACKGROUND MUSIC</span>
-                <span class="setting-hint"
+                <span class="setting-label" data-i18n="settings.bgmLabel"
+                  >BACKGROUND MUSIC</span
+                >
+                <span class="setting-hint" data-i18n="settings.bgmHint"
                   >Play ambient space music during exploration</span
                 >
               </div>
@@ -1029,8 +1287,10 @@
 
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-label">SOUND AND VOICE</span>
-                <span class="setting-hint"
+                <span class="setting-label" data-i18n="settings.soundLabel"
+                  >SOUND AND VOICE</span
+                >
+                <span class="setting-hint" data-i18n="settings.soundHint"
                   >Enable Commander Cosmo speech and sound effects</span
                 >
               </div>
@@ -1045,8 +1305,10 @@
 
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-label">TEXT SIZE</span>
-                <span class="setting-hint"
+                <span class="setting-label" data-i18n="settings.textSizeLabel"
+                  >TEXT SIZE</span
+                >
+                <span class="setting-hint" data-i18n="settings.textSizeHint"
                   >Enlarge reading text and quiz options</span
                 >
               </div>
@@ -1057,8 +1319,10 @@
 
             <div class="setting-row">
               <div class="setting-info">
-                <span class="setting-label">REDUCE MOTION</span>
-                <span class="setting-hint"
+                <span class="setting-label" data-i18n="settings.motionLabel"
+                  >REDUCE MOTION</span
+                >
+                <span class="setting-hint" data-i18n="settings.motionHint"
                   >Pause floating and shaking screen animations</span
                 >
               </div>
@@ -1072,56 +1336,16 @@
             id="btn-close-settings"
             class="btn-primary btn-full-width"
             type="button"
+            data-i18n="settings.done"
           >
             DONE
           </button>
         </div>
       </div>
-
-      <!-- MASTER BADGE MODAL (CLEAN ARTWORK WITHOUT OVERLAID TEXT) -->
-      <div
-        id="badge-modal"
-        class="centered-modal is-hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="badge-modal-heading"
-      >
-        <div class="paper-card badge-modal-card">
-          <span class="section-tag">OFFICIAL CERTIFICATION</span>
-          <h2 id="badge-modal-heading" class="panel-title">
-            MISSION COMPLETE MEDAL
-          </h2>
-
-          <div class="badge-artwork-wrapper">
-            <img
-              src="assets/images/master-badge.png"
-              alt="Mission Complete Medal"
-              class="master-badge-img float-slow"
-            />
-          </div>
-
-          <p class="narrative-text">
-            Awarded for restoring the Astro-Tablet and mastering Earth's shape,
-            layers, and orbit around the Sun.
-          </p>
-
-          <div class="result-actions-row">
-            <button id="btn-close-badge" class="btn-primary" type="button">
-              DONE
-            </button>
-            <button
-              id="btn-restart-mission"
-              class="btn-secondary"
-              type="button"
-            >
-              NEW EXPEDITION
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/audio-manager.js"></script>
     <script src="js/app.js"></script>
   </body>
