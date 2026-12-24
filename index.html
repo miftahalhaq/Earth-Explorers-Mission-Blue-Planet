@@ -1,872 +1,1902 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Earth Explorers Mission Blue Planet</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Earth Explorers Mission Blue Planet</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@700;800;900&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Exo+2:wght@700;800;900&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="stylesheet" href="css/style.css" />
-</head>
-<body>
-
-  <!-- PORTRAIT ORIENTATION LOCK OVERLAY -->
-  <div id="portrait-lock-overlay" class="portrait-lock-overlay" role="alert">
-    <div class="paper-card portrait-lock-card">
-      <span class="section-tag" data-i18n="portrait.tag">DISPLAY ORIENTATION</span>
-      <h2 class="panel-title" data-i18n="portrait.title">ROTATE TO LANDSCAPE</h2>
-      <p class="narrative-text" data-i18n="portrait.desc">
-        Please turn your device sideways into landscape mode to launch the Astro-Tablet simulation.
-      </p>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- PORTRAIT ORIENTATION LOCK OVERLAY -->
+    <div id="portrait-lock-overlay" class="portrait-lock-overlay" role="alert">
+      <div class="paper-card portrait-lock-card">
+        <span class="section-tag" data-i18n="portrait.tag"
+          >DISPLAY ORIENTATION</span
+        >
+        <h2 class="panel-title" data-i18n="portrait.title">
+          ROTATE TO LANDSCAPE
+        </h2>
+        <p class="narrative-text" data-i18n="portrait.desc">
+          Turn your device sideways into landscape mode to launch the
+          Astro-Tablet simulation.
+        </p>
+      </div>
     </div>
-  </div>
 
-  <!-- ADAPTIVE LANDSCAPE FRAME -->
-  <div id="viewport-frame" class="viewport-frame">
+    <!-- ADAPTIVE LANDSCAPE FRAME -->
+    <div id="viewport-frame" class="viewport-frame">
+      <!-- Persistent Dynamic Backdrop -->
+      <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
 
-    <!-- Persistent Dynamic Backdrop -->
-    <div id="frame-backdrop" class="backdrop-layer backdrop-lab"></div>
+      <!-- CLEAN TOP COMMAND BAR -->
+      <header id="mission-header" class="mission-header is-minimal-header">
+        <div class="header-left-group">
+          <!-- Language Toggle (Top-Left) -->
+          <div class="lang-switch" role="group" aria-label="Language selector">
+            <button
+              class="lang-btn is-active"
+              data-lang="en"
+              type="button"
+              aria-pressed="true"
+            >
+              EN
+            </button>
+            <button
+              class="lang-btn"
+              data-lang="tr"
+              type="button"
+              aria-pressed="false"
+            >
+              TR
+            </button>
+          </div>
 
-    <!-- CLEAN TOP COMMAND BAR (LANG, NOTES, COSMO, SETTINGS) -->
-    <header id="mission-header" class="mission-header is-minimal-header">
-      <div class="header-left-group">
-        <!-- Language Toggle (Top-Left) -->
-        <div class="lang-switch" role="group" aria-label="Language selector">
-          <button class="lang-btn is-active" data-lang="en" type="button" aria-pressed="true">EN</button>
-          <button class="lang-btn" data-lang="tr" type="button" aria-pressed="false">TR</button>
+          <button
+            id="btn-nav-dashboard"
+            class="btn-secondary btn-small is-hidden"
+            type="button"
+            data-i18n="nav.missionControl"
+          >
+            MISSION CONTROL
+          </button>
+
+          <div id="topbar-status-group" class="topbar-status is-hidden">
+            <span class="status-label" data-i18n="nav.astroTablet"
+              >ASTRO-TABLET</span
+            >
+            <span id="topbar-cartridge-count" class="status-pill"
+              >0 OF 3 CARTRIDGES</span
+            >
+          </div>
         </div>
 
-        <button id="btn-nav-dashboard" class="btn-secondary btn-small is-hidden" type="button" data-i18n="nav.missionControl">
-          MISSION CONTROL
-        </button>
+        <div class="header-right-group">
+          <!-- Field Notes Trigger (Tabbed Study Guide) -->
+          <button
+            id="btn-field-notes"
+            class="audio-btn notes-trigger-btn is-hidden"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="notes-modal"
+            data-i18n="nav.notesBtn"
+          >
+            NOTES
+          </button>
 
-        <div id="topbar-status-group" class="topbar-status is-hidden">
-          <span class="status-label" data-i18n="nav.astroTablet">ASTRO-TABLET</span>
-          <span id="topbar-cartridge-count" class="status-pill">0 OF 3 CARTRIDGES</span>
-        </div>
-      </div>
-
-      <div class="header-right-group">
-        <!-- Field Notes Trigger (Scaffolding) -->
-        <button
-          id="btn-field-notes"
-          class="audio-btn notes-trigger-btn is-hidden"
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="notes-modal"
-          data-i18n="nav.notesBtn"
-        >
-          NOTES
-        </button>
-
-        <!-- Cosmo Help Trigger (Left of Settings) -->
-        <button
-          id="btn-cosmo-help"
-          class="audio-btn cosmo-help-btn"
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="cosmo-modal"
-        >
-          <img src="assets/images/cosmo-welcome.png" alt="" class="cosmo-help-icon" aria-hidden="true" />
-          <span data-i18n="nav.cosmoBtn">COSMO</span>
-        </button>
-
-        <!-- Settings Trigger -->
-        <button
-          id="btn-toggle-settings"
-          class="audio-btn settings-trigger-btn"
-          type="button"
-          aria-haspopup="dialog"
-          aria-controls="settings-modal"
-          data-i18n="nav.settingsBtn"
-        >
-          SETTINGS
-        </button>
-      </div>
-    </header>
-
-    <!-- PERSISTENT MISSION STEPPER & NEXT-STEP SIGNAL BAR -->
-    <nav id="mission-stepper" class="mission-stepper is-hidden" aria-label="Mission progress">
-      <div class="stepper-track">
-        <span class="stepper-item" data-step="dashboard" data-i18n="signaling.stepDash">HUB</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="shape" data-i18n="signaling.stepPod1">POD 1</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="layers" data-i18n="signaling.stepPod2">POD 2</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="orbit" data-i18n="signaling.stepPod3">POD 3</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="restore" data-i18n="signaling.stepRestore">RESTORE</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="quiz" data-i18n="signaling.stepQuiz">QUIZ</span>
-        <span class="stepper-arrow" aria-hidden="true">→</span>
-        <span class="stepper-item" data-step="badge" data-i18n="signaling.stepBadge">BADGE</span>
-      </div>
-      <div id="next-step-banner" class="next-step-banner" aria-live="polite">
-        <span class="next-step-arrow" aria-hidden="true">➔</span>
-        <span id="next-step-text">NEXT STEP</span>
-      </div>
-    </nav>
-
-    <!-- SCROLLABLE WORKSPACE AREA -->
-    <main id="app" class="frame-scroll-area">
-
-      <!-- SCREEN 1: FULL-HEIGHT (80%) START HOMEPAGE -->
-      <section id="screen-start" class="screen screen-start is-active">
-        <div class="start-stage">
-          <div class="start-visuals">
-            <img
-              src="assets/images/astro-tablet-full.png"
-              alt="Astro-Tablet Device"
-              class="hero-tablet float-slow"
-            />
+          <!-- Cosmo Help Trigger (Left of Settings) -->
+          <button
+            id="btn-cosmo-help"
+            class="audio-btn cosmo-help-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="cosmo-modal"
+          >
             <img
               src="assets/images/cosmo-welcome.png"
-              alt="Commander Cosmo"
-              class="hero-cosmo float-delayed"
+              alt=""
+              class="cosmo-help-icon"
+              aria-hidden="true"
             />
-          </div>
-
-          <div class="paper-card start-card">
-            <p class="eyebrow-tag" data-i18n="start.eyebrow">GRADE 5 SPACE SCIENCE EXPEDITION</p>
-            <h1 class="hero-title" data-i18n="start.title">EARTH EXPLORERS</h1>
-            <h2 class="hero-subtitle" data-i18n="start.subtitle">MISSION BLUE PLANET</h2>
-            <p class="narrative-text start-desc" data-i18n="start.desc">
-              Join Commander Cosmo aboard the Orbital Science Lab to investigate Earth's shape, inner layers, and orbit around the Sun.
-            </p>
-
-            <div class="start-roadmap-row">
-              <span class="roadmap-chip" data-i18n="start.chip1">01 EARTH SHAPE</span>
-              <span class="roadmap-chip" data-i18n="start.chip2">02 INNER LAYERS</span>
-              <span class="roadmap-chip" data-i18n="start.chip3">03 SOLAR ORBIT</span>
-            </div>
-
-            <button id="btn-start-mission" class="btn-primary btn-large" type="button" data-i18n="start.cta">
-              START MISSION
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 2: SKIPPABLE 3-SLIDE INTRO -->
-      <section id="screen-intro" class="screen screen-intro">
-        <div id="storm-flash" class="storm-flash"></div>
-
-        <div class="intro-stage">
-          <div class="intro-top-actions">
-            <span id="intro-step-indicator" class="step-pill">STEP 1 OF 3</span>
-            <button id="btn-skip-intro" class="btn-skip" type="button" data-i18n="intro.skip">SKIP INTRO</button>
-          </div>
-
-          <div class="intro-visual-frame">
-            <img
-              id="intro-tablet-img"
-              src="assets/images/astro-tablet-full.png"
-              alt="Astro-Tablet Status"
-              class="intro-tablet float-slow"
-            />
-          </div>
-
-          <div class="paper-card intro-dialogue-card">
-            <p id="intro-narration-text" class="narrative-text dialogue-body">
-              Welcome to the Orbital Science Lab. Our Astro-Tablet keeps every Earth sensor online.
-            </p>
-            <div class="dialogue-actions">
-              <button id="btn-intro-next" class="btn-primary" type="button">NEXT</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 3: MISSION CONTROL DASHBOARD -->
-      <section id="screen-dashboard" class="screen screen-dashboard">
-        <div class="dashboard-container">
-
-          <!-- WIDE SYSTEM DIAGNOSTICS SECTION -->
-          <div class="paper-card system-diagnostics-wide">
-            <div class="card-header-row">
-              <div>
-                <span class="section-tag" data-i18n="dash.diagTag">SYSTEM DIAGNOSTICS</span>
-                <h2 class="panel-title" data-i18n="dash.diagTitle">ASTRO-TABLET CORE MONITOR</h2>
-              </div>
-              <span id="tablet-integrity-label" class="integrity-badge is-warning">CRITICAL DAMAGE</span>
-            </div>
-
-            <div class="diagnostics-body-grid">
-              <div class="tablet-preview-box">
-                <img
-                  id="dashboard-tablet-img"
-                  src="assets/images/astro-tablet-broken.png"
-                  alt="Astro-Tablet Restoration Progress"
-                  class="dashboard-tablet-img float-slow"
-                />
-              </div>
-
-              <div class="diagnostics-controls-col">
-                <p id="dashboard-status-desc" class="narrative-text">
-                  Complete Pod 01 first, then unlock Pod 02 and Pod 03 in sequence.
-                </p>
-
-                <div class="cartridge-slots-row">
-                  <div id="slot-indicator-1" class="slot-chip" data-i18n="dash.slot1">SLOT 1 SHAPE</div>
-                  <div id="slot-indicator-2" class="slot-chip" data-i18n="dash.slot2">SLOT 2 LAYERS</div>
-                  <div id="slot-indicator-3" class="slot-chip" data-i18n="dash.slot3">SLOT 3 ORBIT</div>
-                </div>
-
-                <div class="restore-action-bar">
-                  <button id="btn-restore-tablet" class="btn-primary btn-gold btn-restore" type="button" disabled data-i18n="dash.restoreBtn">
-                    RESTORE ASTRO-TABLET
-                  </button>
-                  <button id="btn-open-quiz" class="btn-primary is-hidden" type="button" data-i18n="dash.openQuizBtn">
-                    START FINAL QUIZ
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SEQUENTIAL 3 SCIENCE PODS SECTION -->
-          <div class="pods-section-header">
-            <span class="section-tag" data-i18n="dash.podsTag">SEQUENTIAL EXPEDITION PODS</span>
-            <h3 class="panel-title" data-i18n="dash.podsTitle">COMPLETE EACH POD ONE BY ONE</h3>
-          </div>
-
-          <div class="pods-grid">
-            <article class="paper-card pod-card" id="pod-card-shape">
-              <div class="pod-card-top">
-                <span class="pod-number" data-i18n="dash.pod1.num">POD 01</span>
-                <span id="pod-status-shape" class="pod-badge is-pending">READY TO LAUNCH</span>
-              </div>
-              <h3 class="pod-title" data-i18n="dash.pod1.title">EARTH'S TRUE SHAPE</h3>
-              <p class="data-text" data-i18n="dash.pod1.desc">
-                Inspect all three scientific evidence cards to prove the true shape of our planet.
-              </p>
-              <button id="btn-launch-shape" class="btn-primary pod-launch-btn" data-target="screen-pod-shape" type="button">
-                ENTER POD 01
-              </button>
-            </article>
-
-            <article class="paper-card pod-card is-locked-pod" id="pod-card-layers">
-              <div class="pod-card-top">
-                <span class="pod-number" data-i18n="dash.pod2.num">POD 02</span>
-                <span id="pod-status-layers" class="pod-badge is-locked">LOCKED POD</span>
-              </div>
-              <h3 class="pod-title" data-i18n="dash.pod2.title">LAYERS OF EARTH</h3>
-              <p class="data-text" data-i18n="dash.pod2.desc">
-                Drag or tap each layer name onto Earth's interior cutaway and outer ecosystem spheres.
-              </p>
-              <button id="btn-launch-layers" class="btn-primary pod-launch-btn" data-target="screen-pod-layers" type="button" disabled>
-                COMPLETE POD 01 FIRST
-              </button>
-            </article>
-
-            <article class="paper-card pod-card is-locked-pod" id="pod-card-orbit">
-              <div class="pod-card-top">
-                <span class="pod-number" data-i18n="dash.pod3.num">POD 03</span>
-                <span id="pod-status-orbit" class="pod-badge is-locked">LOCKED POD</span>
-              </div>
-              <h3 class="pod-title" data-i18n="dash.pod3.title">SUN, EARTH AND ORBIT</h3>
-              <p class="data-text" data-i18n="dash.pod3.desc">
-                Observe Earth's 24-hour spin and yearly revolution with real-time solar shadow tracking.
-              </p>
-              <button id="btn-launch-orbit" class="btn-primary pod-launch-btn" data-target="screen-pod-orbit" type="button" disabled>
-                COMPLETE POD 02 FIRST
-              </button>
-            </article>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- SCREEN 4: POD 1 - EARTH'S TRUE SHAPE -->
-      <section id="screen-pod-shape" class="screen screen-pod">
-        <div class="pod-workspace">
-          <div class="pod-header-banner paper-card">
-            <div>
-              <span class="section-tag" data-i18n="pod1.tag">POD 01 INVESTIGATION</span>
-              <h2 class="panel-title" data-i18n="pod1.title">EVIDENCE OF A SPHERICAL EARTH</h2>
-            </div>
-            <span id="shape-evidence-counter" class="status-pill">0 OF 3 CLUES OPENED</span>
-          </div>
-
-          <div id="pod1-step-pills" class="inline-step-pills">
-            <span id="pod1-step1" class="inline-step-chip is-current" data-i18n="pod1Extra.step1">STEP 1: OPEN 3 CLUES</span>
-            <span class="stepper-arrow" aria-hidden="true">→</span>
-            <span id="pod1-step2" class="inline-step-chip" data-i18n="pod1Extra.step2">STEP 2: CHOOSE MODEL</span>
-          </div>
-
-          <div class="evidence-grid">
-            <article class="paper-card evidence-card is-unopened" data-clue="ship">
-              <div class="evidence-img-wrap">
-                <img src="assets/images/card-ship.webp" alt="Sailing Ship on Curved Horizon" class="evidence-img" />
-                <span class="clue-state-tag" id="clue-badge-ship">UNOPENED CLUE</span>
-              </div>
-              <div class="evidence-body">
-                <h3 class="sub-heading" data-i18n="pod1.clues.ship.title">CLUE 1 SHIPS AT SEA</h3>
-                <p id="clue-text-ship" class="data-text">
-                  Locked observation file. Tap below to reveal what happens when ships sail far away.
-                </p>
-                <button class="btn-secondary btn-inspect-clue" data-clue="ship" type="button">
-                  OPEN CLUE 1
-                </button>
-              </div>
-            </article>
-
-            <article class="paper-card evidence-card is-unopened" data-clue="shadow">
-              <div class="evidence-img-wrap">
-                <img src="assets/images/card-shadow.webp" alt="Shadows on Curved Ground" class="evidence-img" />
-                <span class="clue-state-tag" id="clue-badge-shadow">UNOPENED CLUE</span>
-              </div>
-              <div class="evidence-body">
-                <h3 class="sub-heading" data-i18n="pod1.clues.shadow.title">CLUE 2 STICK SHADOWS</h3>
-                <p id="clue-text-shadow" class="data-text">
-                  Locked observation file. Tap below to compare noon stick shadows across two cities.
-                </p>
-                <button class="btn-secondary btn-inspect-clue" data-clue="shadow" type="button">
-                  OPEN CLUE 2
-                </button>
-              </div>
-            </article>
-
-            <article class="paper-card evidence-card is-unopened" data-clue="satellite">
-              <div class="evidence-img-wrap">
-                <img src="assets/images/card-satellite.webp" alt="Satellite View of Earth" class="evidence-img" />
-                <span class="clue-state-tag" id="clue-badge-satellite">UNOPENED CLUE</span>
-              </div>
-              <div class="evidence-body">
-                <h3 class="sub-heading" data-i18n="pod1.clues.satellite.title">CLUE 3 SATELLITE VIEW</h3>
-                <p id="clue-text-satellite" class="data-text">
-                  Locked observation file. Tap below to inspect orbital photographs taken from space.
-                </p>
-                <button class="btn-secondary btn-inspect-clue" data-clue="satellite" type="button">
-                  OPEN CLUE 3
-                </button>
-              </div>
-            </article>
-          </div>
-
-          <div id="model-choice-section" class="paper-card model-choice-panel is-hidden">
-            <span class="section-tag" data-i18n="pod1.modelTag">FINAL POD 01 CONCLUSION</span>
-            <h3 class="panel-title" data-i18n="pod1.modelTitle">SELECT THE PROVEN EARTH MODEL</h3>
-            <p id="shape-verdict-feedback" class="narrative-text">
-              All clues are open. Choose the Earth model that matches every scientific observation.
-            </p>
-
-            <div id="pod1-takeaway-strip" class="pod1-takeaway-strip"></div>
-
-            <div class="models-compare-grid">
-              <button id="btn-choose-flat" class="model-option-card" type="button">
-                <img src="assets/images/earth-flat.png" alt="Flat Disc Earth Model" class="model-cutout-img" />
-                <span class="model-label" data-i18n="pod1.flatLabel">FLAT DISC MODEL</span>
-              </button>
-
-              <button id="btn-choose-sphere" class="model-option-card" type="button">
-                <img src="assets/images/earth-sphere.png" alt="Spherical Globe Earth Model" class="model-cutout-img" />
-                <span class="model-label" data-i18n="pod1.sphereLabel">SPHERICAL GLOBE MODEL</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 5: POD 2 - DRAG OR TAP LAYERS WITH DASHED LEADER LINES -->
-      <section id="screen-pod-layers" class="screen screen-pod">
-        <div class="pod-workspace">
-          <div class="pod-header-banner paper-card">
-            <div>
-              <span class="section-tag" data-i18n="pod2.tag">POD 02 INTERACTIVE MAPPING</span>
-              <h2 class="panel-title" data-i18n="pod2.title">DRAG OR TAP EARTH LAYERS</h2>
-            </div>
-            <span id="layers-progress-pill" class="status-pill">0 OF 8 ZONES MATCHED</span>
-          </div>
-
-          <details id="pod2-primer" class="paper-card concept-primer" open>
-            <summary class="concept-primer-summary">
-              <span data-i18n="pod2Extra.primerTitle">STUDY GUIDE: MEET THE 8 LAYERS AND SPHERES</span>
-              <span class="primer-toggle-hint" data-i18n="pod2Extra.primerHint">Tap to hide or show while matching</span>
-            </summary>
-            <div id="pod2-primer-body" class="primer-dual-grid"></div>
-          </details>
-
-          <div class="layers-dual-grid">
-            <!-- Part A: Interior Layers -->
-            <div class="paper-card scanner-card">
-              <div class="scanner-head-row">
-                <h3 class="sub-heading" data-i18n="pod2.partA">PART A INTERIOR LAYERS</h3>
-                <span id="parta-progress" class="mini-progress-pill">0 / 4</span>
-              </div>
-
-              <div class="diagram-arena" id="inner-arena">
-                <svg class="leader-lines-svg" id="inner-leader-svg" aria-hidden="true"></svg>
-
-                <div class="drop-col drop-col-left">
-                  <div class="drop-target" data-group="inner" data-zone="crust" data-side="left" data-pin-x="0.33" data-pin-y="0.22">
-                    <span>LAYER 1</span>
-                  </div>
-                  <div class="drop-target" data-group="inner" data-zone="mantle" data-side="left" data-pin-x="0.35" data-pin-y="0.60">
-                    <span>LAYER 2</span>
-                  </div>
-                </div>
-
-                <div class="diagram-center-box" id="inner-diagram-box">
-                  <img
-                    id="cutaway-base-img"
-                    src="assets/images/cutaway-base.png"
-                    alt="Unlit Earth Cutaway"
-                    class="diagram-asset-img"
-                  />
-                  <img
-                    id="cutaway-lit-img"
-                    src="assets/images/cutaway-lit.png"
-                    alt="Illuminated Earth Layers"
-                    class="diagram-asset-img cutaway-lit-overlay"
-                  />
-                </div>
-
-                <div class="drop-col drop-col-right">
-                  <div class="drop-target" data-group="inner" data-zone="outerCore" data-side="right" data-pin-x="0.58" data-pin-y="0.41">
-                    <span>LAYER 3</span>
-                  </div>
-                  <div class="drop-target" data-group="inner" data-zone="innerCore" data-side="right" data-pin-x="0.50" data-pin-y="0.52">
-                    <span>LAYER 4</span>
-                  </div>
-                </div>
-              </div>
-
-              <p id="pod2-step-cue-a" class="inline-action-cue" data-i18n="pod2Extra.stepCue">Step 1: Drag or tap a label below → Step 2: Match a pulsing box</p>
-
-              <div class="drag-bank" id="inner-drag-bank">
-                <div class="drag-chip" draggable="true" data-group="inner" data-zone="mantle">MANTLE</div>
-                <div class="drag-chip" draggable="true" data-group="inner" data-zone="innerCore">INNER CORE</div>
-                <div class="drag-chip" draggable="true" data-group="inner" data-zone="crust">CRUST</div>
-                <div class="drag-chip" draggable="true" data-group="inner" data-zone="outerCore">OUTER CORE</div>
-              </div>
-
-              <div id="inner-zone-readout" class="readout-box">
-                <strong class="readout-title">HOW TO MAP INTERIOR LAYERS</strong>
-                <p class="data-text">Drag or tap a layer label above, then place it on the matching dashed pointer.</p>
-              </div>
-            </div>
-
-            <!-- Part B: Outer Surface Spheres -->
-            <div class="paper-card scanner-card">
-              <div class="scanner-head-row">
-                <h3 class="sub-heading" data-i18n="pod2.partB">PART B OUTER SURFACE SPHERES</h3>
-                <span id="partb-progress" class="mini-progress-pill">0 / 4</span>
-              </div>
-
-              <div class="diagram-arena" id="outer-arena">
-                <svg class="leader-lines-svg" id="outer-leader-svg" aria-hidden="true"></svg>
-
-                <div class="drop-col drop-col-left">
-                  <div class="drop-target" data-group="outer" data-zone="atmosphere" data-side="left" data-pin-x="0.38" data-pin-y="0.18">
-                    <span>SKY ZONE</span>
-                  </div>
-                  <div class="drop-target" data-group="outer" data-zone="lithosphere" data-side="left" data-pin-x="0.30" data-pin-y="0.56">
-                    <span>ROCK ZONE</span>
-                  </div>
-                </div>
-
-                <div class="diagram-center-box" id="outer-diagram-box">
-                  <img
-                    src="assets/images/outer-diorama.png"
-                    alt="Earth Surface Spheres Diorama"
-                    class="diagram-asset-img"
-                  />
-                </div>
-
-                <div class="drop-col drop-col-right">
-                  <div class="drop-target" data-group="outer" data-zone="biosphere" data-side="right" data-pin-x="0.64" data-pin-y="0.42">
-                    <span>LIFE ZONE</span>
-                  </div>
-                  <div class="drop-target" data-group="outer" data-zone="hydrosphere" data-side="right" data-pin-x="0.62" data-pin-y="0.74">
-                    <span>WATER ZONE</span>
-                  </div>
-                </div>
-              </div>
-
-              <p id="pod2-step-cue-b" class="inline-action-cue" data-i18n="pod2Extra.stepCue">Step 1: Drag or tap a label below → Step 2: Match a pulsing box</p>
-
-              <div class="drag-bank" id="outer-drag-bank">
-                <div class="drag-chip" draggable="true" data-group="outer" data-zone="hydrosphere">HYDROSPHERE</div>
-                <div class="drag-chip" draggable="true" data-group="outer" data-zone="atmosphere">ATMOSPHERE</div>
-                <div class="drag-chip" draggable="true" data-group="outer" data-zone="lithosphere">LITHOSPHERE</div>
-                <div class="drag-chip" draggable="true" data-group="outer" data-zone="biosphere">BIOSPHERE</div>
-              </div>
-
-              <div id="outer-zone-readout" class="readout-box">
-                <strong class="readout-title">HOW TO MAP SURFACE SPHERES</strong>
-                <p class="data-text">Drag or tap a sphere label above, then place it on the matching dashed pointer.</p>
-              </div>
-            </div>
-          </div>
-
-          <div id="pod2-complete-bar" class="paper-card pod-complete-bar">
-            <p id="layers-complete-hint" class="narrative-text">
-              Match all 4 interior layers and all 4 outer spheres to unlock Cartridge 2.
-            </p>
-            <button id="btn-complete-layers" class="btn-primary btn-gold" type="button" disabled data-i18n="pod2.completeBtn">
-              RESTORE CARTRIDGE 2
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 6: POD 3 - SUN, EARTH AND ORBIT -->
-      <section id="screen-pod-orbit" class="screen screen-pod">
-        <div class="pod-workspace">
-          <div class="pod-header-banner paper-card">
-            <div>
-              <span class="section-tag" data-i18n="pod3.tag">POD 03 CELESTIAL SIMULATOR</span>
-              <h2 class="panel-title" data-i18n="pod3.title">EARTH ROTATION AND ORBITAL REVOLUTION</h2>
-            </div>
-            <span id="orbit-progress-pill" class="status-pill">0 OF 5 CHECKPOINTS TESTED</span>
-          </div>
-
-          <div class="orbit-layout-grid">
-            <div class="paper-card orbit-stage-card">
-              <div id="orbit-stage" class="orbit-stage">
-                <svg class="orbit-ring-svg" viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true">
-                  <ellipse cx="300" cy="190" rx="235" ry="135" class="orbit-ellipse-path" />
-                </svg>
-
-                <svg id="orbit-sun-ray-svg" class="orbit-sun-ray-svg" aria-hidden="true"></svg>
-
-                <img
-                  src="assets/images/sun-glow.png"
-                  alt="The Sun"
-                  class="orbit-sun-img"
-                />
-
-                <div id="orbit-earth-carrier" class="orbit-earth-carrier">
-                  <img
-                    id="orbit-earth-img"
-                    src="assets/images/earth-globe.png"
-                    alt="Tilted Earth Globe"
-                    class="orbit-earth-img"
-                  />
-                  <div id="earth-night-shade" class="earth-night-shade"></div>
-                </div>
-
-                <span id="earth-day-label" class="orbit-earth-label is-day">DAY</span>
-                <span id="earth-night-label" class="orbit-earth-label is-night">NIGHT</span>
-              </div>
-
-              <div class="orbit-slider-row">
-                <label for="orbit-angle-slider" class="data-text" data-i18n="pod3.orbitPosLabel">ORBIT POSITION</label>
-                <input id="orbit-angle-slider" type="range" min="0" max="360" value="0" />
-                <span id="orbit-day-counter" class="status-pill">DAY 1 OF 365</span>
-              </div>
-            </div>
-
-            <div class="paper-card orbit-controls-card">
-              <h3 class="sub-heading" data-i18n="pod3.rotHeading">1 AXIAL ROTATION 24 HOURS</h3>
-              <p class="data-text" data-i18n="pod3.rotDesc">
-                The sunlit half of Earth always faces the Sun while the shadow side points away into space.
-              </p>
-              <button id="btn-toggle-rotation" class="btn-secondary" type="button">
-                TEST DAY AND NIGHT SPIN
-              </button>
-
-              <div id="orbit-checklist" class="orbit-checklist">
-                <strong class="checklist-title" data-i18n="pod3Extra.checkTitle">5 CHECKPOINTS TO UNLOCK CARTRIDGE 3</strong>
-                <div class="checklist-items">
-                  <span class="check-pill" data-check="rotation">○ 24h Spin</span>
-                  <span class="check-pill" data-check="march">○ Mar</span>
-                  <span class="check-pill" data-check="june">○ Jun</span>
-                  <span class="check-pill" data-check="september">○ Sep</span>
-                  <span class="check-pill" data-check="december">○ Dec</span>
-                </div>
-              </div>
-
-              <hr class="paper-divider" />
-
-              <h3 class="sub-heading" data-i18n="pod3.revHeading">2 ORBITAL REVOLUTION 365 DAYS</h3>
-              <p class="data-text" data-i18n="pod3.revDesc">
-                Visit all four seasonal positions along Earth's yearly path around the Sun.
-              </p>
-              <div class="season-buttons-grid">
-                <button class="season-btn" data-angle="0" data-season="march" type="button" data-i18n="pod3.seasons.march.btn">MARCH EQUINOX</button>
-                <button class="season-btn" data-angle="90" data-season="june" type="button" data-i18n="pod3.seasons.june.btn">JUNE SOLSTICE</button>
-                <button class="season-btn" data-angle="180" data-season="september" type="button" data-i18n="pod3.seasons.september.btn">SEPTEMBER EQUINOX</button>
-                <button class="season-btn" data-angle="270" data-season="december" type="button" data-i18n="pod3.seasons.december.btn">DECEMBER SOLSTICE</button>
-              </div>
-
-              <div id="orbit-telemetry-box" class="readout-box">
-                <strong id="telemetry-title" class="readout-title">ORBITAL TELEMETRY READY</strong>
-                <p id="telemetry-desc" class="data-text">
-                  Move the orbit slider or tap each seasonal checkpoint to watch Earth's shadow follow the Sun's direction.
-                </p>
-              </div>
-
-              <button id="btn-complete-orbit" class="btn-primary btn-gold" type="button" disabled data-i18n="pod3.completeBtn">
-                RESTORE CARTRIDGE 3
-              </button>
-            </div>
-          </div>
-
-          <div id="pod3-comparison-card" class="paper-card comparison-card"></div>
-        </div>
-      </section>
-
-      <!-- SCREEN 7: FINAL 5-QUESTION QUIZ & FAIL PATH -->
-      <section id="screen-quiz" class="screen screen-quiz">
-        <div class="quiz-container">
-          <div id="quiz-active-box" class="paper-card quiz-card">
-            <div class="quiz-header-row">
-              <span class="section-tag" data-i18n="quiz.tag">FINAL MISSION EVALUATION</span>
-              <span id="quiz-progress-label" class="status-pill">QUESTION 1 OF 5</span>
-            </div>
-
-            <h2 id="quiz-question-text" class="quiz-question-title">
-              Loading question...
-            </h2>
-
-            <div id="quiz-options-list" class="quiz-options-list"></div>
-
-            <div id="quiz-feedback-panel" class="quiz-feedback-panel is-hidden">
-              <p id="quiz-feedback-text" class="narrative-text"></p>
-              <button id="btn-quiz-next" class="btn-primary" type="button">NEXT QUESTION</button>
-            </div>
-          </div>
-
-          <div id="quiz-fail-box" class="paper-card quiz-fail-card is-hidden">
-            <span class="section-tag" data-i18n="quiz.failTag">EVALUATION COMPLETE</span>
-            <h2 class="hero-subtitle" data-i18n="quiz.failTitle">ALMOST THERE CADET</h2>
-            <p id="quiz-fail-score" class="status-pill">SCORE 0 OF 5</p>
-            <p class="narrative-text" data-i18n="quiz.failMsg">
-              You need at least 4 correct answers to earn your Mission Complete Medal. Review your notes and try again.
-            </p>
-            <div class="result-actions-row">
-              <button id="btn-retry-quiz" class="btn-primary" type="button" data-i18n="quiz.retryBtn">
-                RETRY QUIZ
-              </button>
-              <button id="btn-result-dashboard" class="btn-secondary" type="button" data-i18n="quiz.backDashBtn">
-                MISSION CONTROL
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 8: DIRECT FINAL BADGE SCREEN (ONLY ONE RETURN HOME BUTTON BELOW) -->
-      <section id="screen-badge-complete" class="screen screen-badge-complete">
-        <div class="paper-card badge-complete-stage">
-          <div class="badge-visual-col">
-            <img
-              src="assets/images/master-badge.png"
-              alt="Mission Complete Medal"
-              class="final-badge-img float-slow"
-            />
-          </div>
-
-          <div class="badge-info-col">
-            <span class="section-tag" data-i18n="badge.certTag">OFFICIAL CERTIFICATION</span>
-            <h2 class="hero-title badge-title" data-i18n="badge.title">MISSION ACCOMPLISHED</h2>
-            <span id="final-score-pill" class="status-pill badge-score-pill">SCORE 5 OF 5</span>
-            <p class="narrative-text" data-i18n="badge.desc">
-              Awarded for restoring the Astro-Tablet and mastering Earth's shape, layers, and orbit around the Sun.
-            </p>
-
-            <div class="learning-summary-box">
-              <span class="section-tag" data-i18n="badge.recapTag">MISSION KNOWLEDGE RECAP</span>
-              <div class="summary-cards-grid">
-                <div class="summary-item-card">
-                  <strong class="summary-item-title" data-i18n="badge.recap1.title">01 SPHERICAL EARTH</strong>
-                  <p class="data-text" data-i18n="badge.recap1.desc">
-                    Earth is a round sphere, proven by ships vanishing hull-first over the horizon, varying stick shadows, and space photos.
-                  </p>
-                </div>
-
-                <div class="summary-item-card">
-                  <strong class="summary-item-title" data-i18n="badge.recap2.title">02 EARTH LAYERS AND SPHERES</strong>
-                  <p class="data-text" data-i18n="badge.recap2.desc">
-                    Earth has four inner layers from crust to solid inner core, plus four outer spheres of air, life, water, and rock.
-                  </p>
-                </div>
-
-                <div class="summary-item-card">
-                  <strong class="summary-item-title" data-i18n="badge.recap3.title">03 ROTATION AND ORBIT</strong>
-                  <p class="data-text" data-i18n="badge.recap3.desc">
-                    Earth spins every 24 hours to create day and night, and orbits the Sun every 365 days to bring changing seasons.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="badge-return-bar">
-          <button id="btn-badge-home" class="btn-primary btn-large" type="button" data-i18n="badge.homeBtn">
-            BACK TO HOME
+            <span data-i18n="nav.cosmoBtn">COSMO</span>
+          </button>
+
+          <!-- Settings Trigger -->
+          <button
+            id="btn-toggle-settings"
+            class="audio-btn settings-trigger-btn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="settings-modal"
+            data-i18n="nav.settingsBtn"
+          >
+            SETTINGS
           </button>
         </div>
-      </section>
+      </header>
 
-    </main>
-
-    <!-- FLOATING FULLSCREEN BUTTON (BOTTOM-RIGHT) -->
-    <button
-      id="btn-fullscreen"
-      class="fullscreen-btn"
-      type="button"
-      aria-label="FULLSCREEN"
-      title="FULLSCREEN"
-    >
-      <svg id="fs-icon-enter" class="fs-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-        <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-        <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-        <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-      </svg>
-      <svg id="fs-icon-exit" class="fs-icon is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 3v3a2 2 0 0 1-2 2H3" />
-        <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
-        <path d="M3 16h3a2 2 0 0 1 2 2v3" />
-        <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
-      </svg>
-      <span id="fs-btn-label" class="fs-label">FULLSCREEN</span>
-    </button>
-
-    <!-- COSMO POP-UP MESSAGE MODAL (OPTION A) -->
-    <div id="cosmo-modal" class="centered-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="cosmo-modal-speaker">
-      <div class="paper-card cosmo-modal-card">
-        <div class="cosmo-modal-art">
-          <img
-            id="cosmo-modal-img"
-            src="assets/images/cosmo-welcome.png"
-            alt="Commander Cosmo"
-            class="cosmo-modal-img"
-          />
+      <!-- SINGLE-SOURCE SIGNALING STEPPER (HIDDEN ON START, INTRO, AND BADGE) -->
+      <nav
+        id="mission-stepper"
+        class="mission-stepper is-hidden"
+        aria-label="Mission progress"
+      >
+        <div class="stepper-track">
+          <span
+            class="stepper-item"
+            data-step="dashboard"
+            data-i18n="signaling.stepDash"
+            >HUB</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="shape"
+            data-i18n="signaling.stepPod1"
+            >POD 1</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="layers"
+            data-i18n="signaling.stepPod2"
+            >POD 2</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="orbit"
+            data-i18n="signaling.stepPod3"
+            >POD 3</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="restore"
+            data-i18n="signaling.stepRestore"
+            >RESTORE</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="quiz"
+            data-i18n="signaling.stepQuiz"
+            >QUIZ</span
+          >
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <span
+            class="stepper-item"
+            data-step="badge"
+            data-i18n="signaling.stepBadge"
+            >BADGE</span
+          >
         </div>
-        <div class="cosmo-modal-body">
-          <div class="cosmo-modal-header">
-            <span id="cosmo-modal-speaker" class="speaker-badge" data-i18n="cosmo.speaker">COMMANDER COSMO</span>
-            <span id="cosmo-modal-tag" class="status-pill">MISSION BRIEFING</span>
+        <div id="next-step-banner" class="next-step-banner" aria-live="polite">
+          <span class="next-step-arrow" aria-hidden="true">➔</span>
+          <span id="next-step-text">NEXT STEP</span>
+        </div>
+      </nav>
+
+      <!-- SCROLLABLE WORKSPACE AREA -->
+      <main id="app" class="frame-scroll-area">
+        <!-- SCREEN 1: 80% VIEWPORT START HOMEPAGE -->
+        <section id="screen-start" class="screen screen-start is-active">
+          <div class="start-stage">
+            <div class="start-visuals">
+              <img
+                src="assets/images/astro-tablet-full.png"
+                alt="Astro-Tablet Device"
+                class="hero-tablet float-slow"
+              />
+              <img
+                src="assets/images/cosmo-welcome.png"
+                alt="Commander Cosmo"
+                class="hero-cosmo float-delayed"
+              />
+            </div>
+
+            <div class="paper-card start-card">
+              <p class="eyebrow-tag" data-i18n="start.eyebrow">
+                GRADE 5 SPACE SCIENCE EXPEDITION
+              </p>
+              <h1 class="hero-title" data-i18n="start.title">
+                EARTH EXPLORERS
+              </h1>
+              <h2 class="hero-subtitle" data-i18n="start.subtitle">
+                MISSION BLUE PLANET
+              </h2>
+              <p class="narrative-text start-desc" data-i18n="start.desc">
+                Explore Earth's shape, inner layers, and orbit around the Sun
+                with Commander Cosmo.
+              </p>
+
+              <div class="start-roadmap-row">
+                <span class="roadmap-chip" data-i18n="start.chip1"
+                  >01 EARTH SHAPE</span
+                >
+                <span class="roadmap-chip" data-i18n="start.chip2"
+                  >02 INNER LAYERS</span
+                >
+                <span class="roadmap-chip" data-i18n="start.chip3"
+                  >03 SOLAR ORBIT</span
+                >
+              </div>
+
+              <button
+                id="btn-start-mission"
+                class="btn-primary btn-large"
+                type="button"
+                data-i18n="start.cta"
+              >
+                START MISSION
+              </button>
+            </div>
           </div>
-          <p id="cosmo-modal-text" class="narrative-text cosmo-modal-text">
-            Start with Pod 01 below. Each completed pod unlocks the next one.
-          </p>
-          <div class="cosmo-modal-actions">
-            <button id="btn-cosmo-replay" class="btn-secondary btn-small" type="button" data-i18n="cosmo.replay">
-              REPLAY VOICE
+        </section>
+
+        <!-- SCREEN 2: SKIPPABLE 3-SLIDE INTRO (AUDIO-FIRST + KEYWORD CUE + CC) -->
+        <section id="screen-intro" class="screen screen-intro">
+          <div id="storm-flash" class="storm-flash"></div>
+
+          <div class="intro-stage">
+            <div class="intro-top-actions">
+              <span id="intro-step-indicator" class="step-pill"
+                >STEP 1 OF 3</span
+              >
+              <button
+                id="btn-skip-intro"
+                class="btn-skip"
+                type="button"
+                data-i18n="intro.skip"
+              >
+                SKIP INTRO
+              </button>
+            </div>
+
+            <div class="intro-visual-frame">
+              <img
+                id="intro-tablet-img"
+                src="assets/images/astro-tablet-full.png"
+                alt="Astro-Tablet Status"
+                class="intro-tablet float-slow"
+              />
+            </div>
+
+            <div class="paper-card intro-dialogue-card">
+              <div class="dialogue-body">
+                <div class="audio-cue-row">
+                  <span
+                    id="intro-voice-indicator"
+                    class="voice-indicator is-hidden"
+                    aria-hidden="true"
+                  >
+                    <span class="voice-bars"><i></i><i></i><i></i></span>
+                    <span class="voice-status-text" data-i18n="cosmo.listening"
+                      >LISTENING</span
+                    >
+                  </span>
+                  <p id="intro-cue-text" class="cue-headline">
+                    Orbital Lab and Astro-Tablet
+                  </p>
+                </div>
+                <p
+                  id="intro-narration-text"
+                  class="data-text caption-text is-hidden"
+                ></p>
+              </div>
+
+              <div class="dialogue-actions">
+                <button
+                  id="btn-intro-replay"
+                  class="btn-secondary btn-small"
+                  type="button"
+                  data-i18n="cosmo.replayShort"
+                >
+                  REPLAY
+                </button>
+                <button
+                  id="btn-intro-cc"
+                  class="btn-secondary btn-small cc-btn"
+                  type="button"
+                  aria-pressed="false"
+                  data-i18n="cosmo.ccBtn"
+                >
+                  CC
+                </button>
+                <button id="btn-intro-next" class="btn-primary" type="button">
+                  NEXT
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: MISSION CONTROL DASHBOARD -->
+        <section id="screen-dashboard" class="screen screen-dashboard">
+          <div class="dashboard-container">
+            <!-- COMPACT SYSTEM DIAGNOSTICS -->
+            <div class="paper-card system-diagnostics-wide">
+              <div class="card-header-row">
+                <div>
+                  <span class="section-tag" data-i18n="dash.diagTag"
+                    >SYSTEM DIAGNOSTICS</span
+                  >
+                  <h2 class="panel-title" data-i18n="dash.diagTitle">
+                    ASTRO-TABLET CORE MONITOR
+                  </h2>
+                </div>
+                <span
+                  id="tablet-integrity-label"
+                  class="integrity-badge is-warning"
+                  >CRITICAL DAMAGE</span
+                >
+              </div>
+
+              <div class="diagnostics-body-grid">
+                <div class="tablet-preview-box">
+                  <img
+                    id="dashboard-tablet-img"
+                    src="assets/images/astro-tablet-broken.png"
+                    alt="Astro-Tablet Restoration Progress"
+                    class="dashboard-tablet-img float-slow"
+                  />
+                </div>
+
+                <div class="diagnostics-controls-col">
+                  <div class="cartridge-slots-row">
+                    <div
+                      id="slot-indicator-1"
+                      class="slot-chip"
+                      data-i18n="dash.slot1"
+                    >
+                      SLOT 1 SHAPE
+                    </div>
+                    <div
+                      id="slot-indicator-2"
+                      class="slot-chip"
+                      data-i18n="dash.slot2"
+                    >
+                      SLOT 2 LAYERS
+                    </div>
+                    <div
+                      id="slot-indicator-3"
+                      class="slot-chip"
+                      data-i18n="dash.slot3"
+                    >
+                      SLOT 3 ORBIT
+                    </div>
+                  </div>
+
+                  <div class="restore-action-bar">
+                    <button
+                      id="btn-restore-tablet"
+                      class="btn-primary btn-gold btn-restore"
+                      type="button"
+                      disabled
+                      data-i18n="dash.restoreBtn"
+                    >
+                      RESTORE ASTRO-TABLET
+                    </button>
+                    <button
+                      id="btn-open-quiz"
+                      class="btn-primary is-hidden"
+                      type="button"
+                      data-i18n="dash.openQuizBtn"
+                    >
+                      START FINAL QUIZ
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SEQUENTIAL 3 SCIENCE PODS -->
+            <div class="pods-section-header">
+              <span class="section-tag" data-i18n="dash.podsTag"
+                >SEQUENTIAL EXPEDITION PODS</span
+              >
+              <h3 class="panel-title" data-i18n="dash.podsTitle">
+                COMPLETE EACH POD ONE BY ONE
+              </h3>
+            </div>
+
+            <div class="pods-grid">
+              <article class="paper-card pod-card" id="pod-card-shape">
+                <div class="pod-card-top">
+                  <span class="pod-number" data-i18n="dash.pod1.num"
+                    >POD 01</span
+                  >
+                  <span id="pod-status-shape" class="pod-badge is-pending"
+                    >READY</span
+                  >
+                </div>
+                <h3 class="pod-title" data-i18n="dash.pod1.title">
+                  EARTH'S TRUE SHAPE
+                </h3>
+                <p class="data-text" data-i18n="dash.pod1.desc">
+                  Open 3 clues and prove Earth's shape.
+                </p>
+                <button
+                  id="btn-launch-shape"
+                  class="btn-primary pod-launch-btn"
+                  data-target="screen-pod-shape"
+                  type="button"
+                >
+                  ENTER POD 01
+                </button>
+              </article>
+
+              <article
+                class="paper-card pod-card is-locked-pod"
+                id="pod-card-layers"
+              >
+                <div class="pod-card-top">
+                  <span class="pod-number" data-i18n="dash.pod2.num"
+                    >POD 02</span
+                  >
+                  <span id="pod-status-layers" class="pod-badge is-locked"
+                    >LOCKED</span
+                  >
+                </div>
+                <h3 class="pod-title" data-i18n="dash.pod2.title">
+                  LAYERS OF EARTH
+                </h3>
+                <p class="data-text" data-i18n="dash.pod2.desc">
+                  Map 4 inner layers and 4 outer spheres.
+                </p>
+                <button
+                  id="btn-launch-layers"
+                  class="btn-primary pod-launch-btn"
+                  data-target="screen-pod-layers"
+                  type="button"
+                  disabled
+                >
+                  COMPLETE POD 01 FIRST
+                </button>
+              </article>
+
+              <article
+                class="paper-card pod-card is-locked-pod"
+                id="pod-card-orbit"
+              >
+                <div class="pod-card-top">
+                  <span class="pod-number" data-i18n="dash.pod3.num"
+                    >POD 03</span
+                  >
+                  <span id="pod-status-orbit" class="pod-badge is-locked"
+                    >LOCKED</span
+                  >
+                </div>
+                <h3 class="pod-title" data-i18n="dash.pod3.title">
+                  SUN, EARTH AND ORBIT
+                </h3>
+                <p class="data-text" data-i18n="dash.pod3.desc">
+                  Test 24h spin and 365d seasonal orbit.
+                </p>
+                <button
+                  id="btn-launch-orbit"
+                  class="btn-primary pod-launch-btn"
+                  data-target="screen-pod-orbit"
+                  type="button"
+                  disabled
+                >
+                  COMPLETE POD 02 FIRST
+                </button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 4: POD 1 - EARTH'S TRUE SHAPE (2-STEP + SPATIAL TAGS, NO DUPLICATE STRIP) -->
+        <section id="screen-pod-shape" class="screen screen-pod">
+          <div class="pod-workspace">
+            <div class="pod-header-banner paper-card">
+              <div>
+                <span class="section-tag" data-i18n="pod1.tag"
+                  >POD 01 INVESTIGATION</span
+                >
+                <h2 class="panel-title" data-i18n="pod1.title">
+                  EVIDENCE OF A SPHERICAL EARTH
+                </h2>
+              </div>
+              <span id="shape-evidence-counter" class="status-pill"
+                >0 OF 3 CLUES OPENED</span
+              >
+            </div>
+
+            <div id="pod1-step-pills" class="inline-step-pills">
+              <span
+                id="pod1-step1"
+                class="inline-step-chip is-current"
+                data-i18n="pod1Extra.step1"
+                >STEP 1 OPEN 3 CLUES</span
+              >
+              <span class="stepper-arrow" aria-hidden="true">→</span>
+              <span
+                id="pod1-step2"
+                class="inline-step-chip"
+                data-i18n="pod1Extra.step2"
+                >STEP 2 CHOOSE MODEL</span
+              >
+            </div>
+
+            <div id="pod1-evidence-grid" class="evidence-grid">
+              <article
+                class="paper-card evidence-card is-unopened"
+                data-clue="ship"
+              >
+                <div class="evidence-img-wrap">
+                  <img
+                    src="assets/images/card-ship.webp"
+                    alt="Sailing Ship on Curved Horizon"
+                    class="evidence-img"
+                  />
+                  <span class="clue-state-tag" id="clue-badge-ship"
+                    >LOCKED</span
+                  >
+                  <span
+                    class="clue-keyword-tag is-hidden"
+                    id="clue-keyword-ship"
+                    >HULL FIRST</span
+                  >
+                </div>
+                <div class="evidence-body">
+                  <h3 class="sub-heading" data-i18n="pod1.clues.ship.title">
+                    CLUE 1 SHIPS AT SEA
+                  </h3>
+                  <p id="clue-text-ship" class="data-text"></p>
+                  <button
+                    class="btn-secondary btn-inspect-clue"
+                    data-clue="ship"
+                    type="button"
+                  >
+                    OPEN CLUE 1
+                  </button>
+                </div>
+              </article>
+
+              <article
+                class="paper-card evidence-card is-unopened"
+                data-clue="shadow"
+              >
+                <div class="evidence-img-wrap">
+                  <img
+                    src="assets/images/card-shadow.webp"
+                    alt="Shadows on Curved Ground"
+                    class="evidence-img"
+                  />
+                  <span class="clue-state-tag" id="clue-badge-shadow"
+                    >LOCKED</span
+                  >
+                  <span
+                    class="clue-keyword-tag is-hidden"
+                    id="clue-keyword-shadow"
+                    >UNEQUAL SHADOWS</span
+                  >
+                </div>
+                <div class="evidence-body">
+                  <h3 class="sub-heading" data-i18n="pod1.clues.shadow.title">
+                    CLUE 2 STICK SHADOWS
+                  </h3>
+                  <p id="clue-text-shadow" class="data-text"></p>
+                  <button
+                    class="btn-secondary btn-inspect-clue"
+                    data-clue="shadow"
+                    type="button"
+                  >
+                    OPEN CLUE 2
+                  </button>
+                </div>
+              </article>
+
+              <article
+                class="paper-card evidence-card is-unopened"
+                data-clue="satellite"
+              >
+                <div class="evidence-img-wrap">
+                  <img
+                    src="assets/images/card-satellite.webp"
+                    alt="Satellite View of Earth"
+                    class="evidence-img"
+                  />
+                  <span class="clue-state-tag" id="clue-badge-satellite"
+                    >LOCKED</span
+                  >
+                  <span
+                    class="clue-keyword-tag is-hidden"
+                    id="clue-keyword-satellite"
+                    >ROUND PHOTO</span
+                  >
+                </div>
+                <div class="evidence-body">
+                  <h3
+                    class="sub-heading"
+                    data-i18n="pod1.clues.satellite.title"
+                  >
+                    CLUE 3 SATELLITE VIEW
+                  </h3>
+                  <p id="clue-text-satellite" class="data-text"></p>
+                  <button
+                    class="btn-secondary btn-inspect-clue"
+                    data-clue="satellite"
+                    type="button"
+                  >
+                    OPEN CLUE 3
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div
+              id="model-choice-section"
+              class="paper-card model-choice-panel is-hidden"
+            >
+              <span class="section-tag" data-i18n="pod1.modelTag"
+                >FINAL POD 01 CONCLUSION</span
+              >
+              <h3 class="panel-title" data-i18n="pod1.modelTitle">
+                SELECT THE PROVEN EARTH MODEL
+              </h3>
+              <p id="shape-verdict-feedback" class="narrative-text"></p>
+
+              <div class="models-compare-grid">
+                <button
+                  id="btn-choose-flat"
+                  class="model-option-card"
+                  type="button"
+                >
+                  <img
+                    src="assets/images/earth-flat.png"
+                    alt="Flat Disc Earth Model"
+                    class="model-cutout-img"
+                  />
+                  <span class="model-label" data-i18n="pod1.flatLabel"
+                    >FLAT DISC MODEL</span
+                  >
+                </button>
+
+                <button
+                  id="btn-choose-sphere"
+                  class="model-option-card"
+                  type="button"
+                >
+                  <img
+                    src="assets/images/earth-sphere.png"
+                    alt="Spherical Globe Earth Model"
+                    class="model-cutout-img"
+                  />
+                  <span class="model-label" data-i18n="pod1.sphereLabel"
+                    >SPHERICAL GLOBE MODEL</span
+                  >
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 5: POD 2 - MICRO-SEGMENTED INTO STAGE A (INTERIOR) & STAGE B (OUTER SPHERES) -->
+        <section id="screen-pod-layers" class="screen screen-pod">
+          <div class="pod-workspace">
+            <div class="pod-header-banner paper-card">
+              <div>
+                <span class="section-tag" data-i18n="pod2.tag"
+                  >POD 02 INTERACTIVE MAPPING</span
+                >
+                <h2 class="panel-title" data-i18n="pod2.title">
+                  DRAG OR TAP EARTH LAYERS
+                </h2>
+              </div>
+              <span id="layers-progress-pill" class="status-pill"
+                >0 OF 8 ZONES MATCHED</span
+              >
+            </div>
+
+            <!-- 2-Stage Micro-Segmentation Tabs -->
+            <div id="pod2-substep-bar" class="inline-step-pills">
+              <button
+                id="pod2-substep-a"
+                class="inline-step-chip substep-btn is-current"
+                type="button"
+              >
+                PART A INTERIOR 0/4
+              </button>
+              <span class="stepper-arrow" aria-hidden="true">→</span>
+              <button
+                id="pod2-substep-b"
+                class="inline-step-chip substep-btn"
+                type="button"
+                disabled
+              >
+                PART B SURFACE 0/4
+              </button>
+            </div>
+
+            <!-- STAGE A: INTERIOR LAYERS ONLY -->
+            <div id="pod2-stage-inner" class="pod-substage">
+              <div id="pod2-inner-primer" class="primer-strip"></div>
+
+              <div class="paper-card scanner-card scanner-card-wide">
+                <div class="scanner-head-row">
+                  <h3 class="sub-heading" data-i18n="pod2.partA">
+                    PART A INTERIOR LAYERS
+                  </h3>
+                  <span id="parta-progress" class="mini-progress-pill"
+                    >0 / 4</span
+                  >
+                </div>
+
+                <div class="diagram-arena" id="inner-arena">
+                  <svg
+                    class="leader-lines-svg"
+                    id="inner-leader-svg"
+                    aria-hidden="true"
+                  ></svg>
+
+                  <div class="drop-col drop-col-left">
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="crust"
+                      data-side="left"
+                      data-pin-x="0.33"
+                      data-pin-y="0.22"
+                    >
+                      <span>LAYER 1</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="mantle"
+                      data-side="left"
+                      data-pin-x="0.35"
+                      data-pin-y="0.60"
+                    >
+                      <span>LAYER 2</span>
+                    </div>
+                  </div>
+
+                  <div class="diagram-center-box" id="inner-diagram-box">
+                    <img
+                      id="cutaway-base-img"
+                      src="assets/images/cutaway-base.png"
+                      alt="Unlit Earth Cutaway"
+                      class="diagram-asset-img"
+                    />
+                    <img
+                      id="cutaway-lit-img"
+                      src="assets/images/cutaway-lit.png"
+                      alt="Illuminated Earth Layers"
+                      class="diagram-asset-img cutaway-lit-overlay"
+                    />
+                  </div>
+
+                  <div class="drop-col drop-col-right">
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="outerCore"
+                      data-side="right"
+                      data-pin-x="0.58"
+                      data-pin-y="0.41"
+                    >
+                      <span>LAYER 3</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="inner"
+                      data-zone="innerCore"
+                      data-side="right"
+                      data-pin-x="0.50"
+                      data-pin-y="0.52"
+                    >
+                      <span>LAYER 4</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="drag-bank" id="inner-drag-bank">
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="inner"
+                    data-zone="mantle"
+                  >
+                    MANTLE
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="inner"
+                    data-zone="innerCore"
+                  >
+                    INNER CORE
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="inner"
+                    data-zone="crust"
+                  >
+                    CRUST
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="inner"
+                    data-zone="outerCore"
+                  >
+                    OUTER CORE
+                  </div>
+                </div>
+
+                <div
+                  id="inner-zone-readout"
+                  class="readout-box readout-compact"
+                ></div>
+              </div>
+
+              <div class="substage-nav-bar paper-card">
+                <button
+                  id="btn-pod2-next-stage"
+                  class="btn-primary btn-gold"
+                  type="button"
+                  disabled
+                  data-i18n="pod2Extra.nextStageBtn"
+                >
+                  NEXT OUTER SPHERES →
+                </button>
+              </div>
+            </div>
+
+            <!-- STAGE B: OUTER SURFACE SPHERES ONLY -->
+            <div id="pod2-stage-outer" class="pod-substage is-hidden">
+              <div id="pod2-outer-primer" class="primer-strip"></div>
+
+              <div class="paper-card scanner-card scanner-card-wide">
+                <div class="scanner-head-row">
+                  <h3 class="sub-heading" data-i18n="pod2.partB">
+                    PART B OUTER SURFACE SPHERES
+                  </h3>
+                  <span id="partb-progress" class="mini-progress-pill"
+                    >0 / 4</span
+                  >
+                </div>
+
+                <div class="diagram-arena" id="outer-arena">
+                  <svg
+                    class="leader-lines-svg"
+                    id="outer-leader-svg"
+                    aria-hidden="true"
+                  ></svg>
+
+                  <div class="drop-col drop-col-left">
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="atmosphere"
+                      data-side="left"
+                      data-pin-x="0.38"
+                      data-pin-y="0.18"
+                    >
+                      <span>SKY ZONE</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="lithosphere"
+                      data-side="left"
+                      data-pin-x="0.30"
+                      data-pin-y="0.56"
+                    >
+                      <span>ROCK ZONE</span>
+                    </div>
+                  </div>
+
+                  <div class="diagram-center-box" id="outer-diagram-box">
+                    <img
+                      src="assets/images/outer-diorama.png"
+                      alt="Earth Surface Spheres Diorama"
+                      class="diagram-asset-img"
+                    />
+                  </div>
+
+                  <div class="drop-col drop-col-right">
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="biosphere"
+                      data-side="right"
+                      data-pin-x="0.64"
+                      data-pin-y="0.42"
+                    >
+                      <span>LIFE ZONE</span>
+                    </div>
+                    <div
+                      class="drop-target"
+                      data-group="outer"
+                      data-zone="hydrosphere"
+                      data-side="right"
+                      data-pin-x="0.62"
+                      data-pin-y="0.74"
+                    >
+                      <span>WATER ZONE</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="drag-bank" id="outer-drag-bank">
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="outer"
+                    data-zone="hydrosphere"
+                  >
+                    HYDROSPHERE
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="outer"
+                    data-zone="atmosphere"
+                  >
+                    ATMOSPHERE
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="outer"
+                    data-zone="lithosphere"
+                  >
+                    LITHOSPHERE
+                  </div>
+                  <div
+                    class="drag-chip"
+                    draggable="true"
+                    data-group="outer"
+                    data-zone="biosphere"
+                  >
+                    BIOSPHERE
+                  </div>
+                </div>
+
+                <div
+                  id="outer-zone-readout"
+                  class="readout-box readout-compact"
+                ></div>
+              </div>
+
+              <div id="pod2-complete-bar" class="substage-nav-bar paper-card">
+                <button
+                  id="btn-pod2-prev-stage"
+                  class="btn-secondary"
+                  type="button"
+                  data-i18n="pod2Extra.prevStageBtn"
+                >
+                  ← INTERIOR
+                </button>
+                <button
+                  id="btn-complete-layers"
+                  class="btn-primary btn-gold"
+                  type="button"
+                  disabled
+                  data-i18n="pod2.completeBtn"
+                >
+                  RESTORE CARTRIDGE 2
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 6: POD 3 - MICRO-SEGMENTED INTO STEP 1 (24H ROTATION) & STEP 2 (365D REVOLUTION) -->
+        <section id="screen-pod-orbit" class="screen screen-pod">
+          <div class="pod-workspace">
+            <div class="pod-header-banner paper-card">
+              <div>
+                <span class="section-tag" data-i18n="pod3.tag"
+                  >POD 03 CELESTIAL SIMULATOR</span
+                >
+                <h2 class="panel-title" data-i18n="pod3.title">
+                  EARTH ROTATION AND ORBITAL REVOLUTION
+                </h2>
+              </div>
+              <span id="orbit-progress-pill" class="status-pill"
+                >0 OF 5 CHECKPOINTS TESTED</span
+              >
+            </div>
+
+            <div id="pod3-substep-bar" class="inline-step-pills">
+              <button
+                id="pod3-substep-rot"
+                class="inline-step-chip substep-btn is-current"
+                type="button"
+                data-i18n="pod3Extra.step1Tab"
+              >
+                STEP 1 24H SPIN
+              </button>
+              <span class="stepper-arrow" aria-hidden="true">→</span>
+              <button
+                id="pod3-substep-rev"
+                class="inline-step-chip substep-btn"
+                type="button"
+                disabled
+                data-i18n="pod3Extra.step2Tab"
+              >
+                STEP 2 365D ORBIT
+              </button>
+            </div>
+
+            <div class="orbit-layout-grid">
+              <!-- SHARED VISUAL ORBIT STAGE -->
+              <div class="paper-card orbit-stage-card">
+                <div id="orbit-stage" class="orbit-stage">
+                  <svg
+                    class="orbit-ring-svg"
+                    viewBox="0 0 600 380"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <ellipse
+                      cx="300"
+                      cy="190"
+                      rx="235"
+                      ry="135"
+                      class="orbit-ellipse-path"
+                    />
+                  </svg>
+
+                  <svg
+                    id="orbit-sun-ray-svg"
+                    class="orbit-sun-ray-svg"
+                    aria-hidden="true"
+                  ></svg>
+
+                  <img
+                    src="assets/images/sun-glow.png"
+                    alt="The Sun"
+                    class="orbit-sun-img"
+                  />
+
+                  <div id="orbit-earth-carrier" class="orbit-earth-carrier">
+                    <img
+                      id="orbit-earth-img"
+                      src="assets/images/earth-globe.png"
+                      alt="Tilted Earth Globe"
+                      class="orbit-earth-img"
+                    />
+                    <div id="earth-night-shade" class="earth-night-shade"></div>
+                  </div>
+
+                  <!-- Spatial Micro-Labels (Option 11) -->
+                  <span id="earth-day-label" class="orbit-earth-label is-day"
+                    >DAY</span
+                  >
+                  <span
+                    id="earth-night-label"
+                    class="orbit-earth-label is-night"
+                    >NIGHT</span
+                  >
+                  <span id="earth-spin-badge" class="orbit-spin-badge is-hidden"
+                    >24h</span
+                  >
+                </div>
+
+                <!-- Ultra-Compact 2-Pill Key Difference Strip (Option 8) -->
+                <div id="pod3-compare-strip" class="orbit-compare-strip">
+                  <div class="compare-pill is-rotation">
+                    <strong data-i18n="pod3Extra.pillRotTitle">ROTATION</strong>
+                    <span data-i18n="pod3Extra.pillRotMeta"
+                      >24h · Day &amp; Night</span
+                    >
+                  </div>
+                  <div class="compare-pill is-revolution">
+                    <strong data-i18n="pod3Extra.pillRevTitle"
+                      >REVOLUTION</strong
+                    >
+                    <span data-i18n="pod3Extra.pillRevMeta"
+                      >365d · Seasons</span
+                    >
+                  </div>
+                </div>
+
+                <div id="orbit-slider-row" class="orbit-slider-row is-hidden">
+                  <label
+                    for="orbit-angle-slider"
+                    class="data-text"
+                    data-i18n="pod3.orbitPosLabel"
+                    >ORBIT</label
+                  >
+                  <input
+                    id="orbit-angle-slider"
+                    type="range"
+                    min="0"
+                    max="360"
+                    value="0"
+                  />
+                  <span id="orbit-day-counter" class="status-pill"
+                    >DAY 1 OF 365</span
+                  >
+                </div>
+              </div>
+
+              <!-- SUB-STAGE CONTROLS -->
+              <div class="paper-card orbit-controls-card">
+                <!-- STEP 1: 24-HOUR ROTATION -->
+                <div id="pod3-stage-rotation" class="pod3-panel">
+                  <h3 class="sub-heading" data-i18n="pod3.rotHeading">
+                    1 AXIAL ROTATION 24 HOURS
+                  </h3>
+                  <div id="pod3-rot-chip" class="micro-fact-chip">
+                    <strong data-i18n="pod3Extra.rotFactHead"
+                      >23.5° Tilted Axis · 24h Spin</strong
+                    >
+                    <span data-i18n="pod3Extra.rotFactSub"
+                      >Sunlit side is day. Shaded side is night.</span
+                    >
+                  </div>
+
+                  <button
+                    id="btn-toggle-rotation"
+                    class="btn-secondary btn-full-width"
+                    type="button"
+                  >
+                    TEST DAY AND NIGHT SPIN
+                  </button>
+
+                  <div
+                    id="orbit-rot-readout"
+                    class="readout-box readout-compact"
+                  >
+                    <p id="rot-readout-text" class="data-text"></p>
+                  </div>
+
+                  <button
+                    id="btn-pod3-next-stage"
+                    class="btn-primary btn-gold btn-full-width"
+                    type="button"
+                    disabled
+                    data-i18n="pod3Extra.nextStageBtn"
+                  >
+                    NEXT 365D ORBIT →
+                  </button>
+                </div>
+
+                <!-- STEP 2: 365-DAY REVOLUTION -->
+                <div id="pod3-stage-revolution" class="pod3-panel is-hidden">
+                  <h3 class="sub-heading" data-i18n="pod3.revHeading">
+                    2 ORBITAL REVOLUTION 365 DAYS
+                  </h3>
+                  <div id="pod3-rev-chip" class="micro-fact-chip is-amber">
+                    <strong data-i18n="pod3Extra.revFactHead"
+                      >365 Days = 1 Year</strong
+                    >
+                    <span data-i18n="pod3Extra.revFactSub"
+                      >Orbiting with a tilted axis brings seasons.</span
+                    >
+                  </div>
+
+                  <div id="orbit-checklist" class="orbit-checklist">
+                    <div class="checklist-items">
+                      <span class="check-pill" data-check="march">○ Mar</span>
+                      <span class="check-pill" data-check="june">○ Jun</span>
+                      <span class="check-pill" data-check="september"
+                        >○ Sep</span
+                      >
+                      <span class="check-pill" data-check="december"
+                        >○ Dec</span
+                      >
+                    </div>
+                  </div>
+
+                  <div class="season-buttons-grid">
+                    <button
+                      class="season-btn"
+                      data-angle="0"
+                      data-season="march"
+                      type="button"
+                      data-i18n="pod3.seasons.march.btn"
+                    >
+                      MARCH EQUINOX
+                    </button>
+                    <button
+                      class="season-btn"
+                      data-angle="90"
+                      data-season="june"
+                      type="button"
+                      data-i18n="pod3.seasons.june.btn"
+                    >
+                      JUNE SOLSTICE
+                    </button>
+                    <button
+                      class="season-btn"
+                      data-angle="180"
+                      data-season="september"
+                      type="button"
+                      data-i18n="pod3.seasons.september.btn"
+                    >
+                      SEPTEMBER EQUINOX
+                    </button>
+                    <button
+                      class="season-btn"
+                      data-angle="270"
+                      data-season="december"
+                      type="button"
+                      data-i18n="pod3.seasons.december.btn"
+                    >
+                      DECEMBER SOLSTICE
+                    </button>
+                  </div>
+
+                  <div
+                    id="orbit-telemetry-box"
+                    class="readout-box readout-compact"
+                  >
+                    <strong id="telemetry-title" class="readout-title"></strong>
+                    <p id="telemetry-desc" class="data-text"></p>
+                  </div>
+
+                  <p
+                    id="orbit-scale-note"
+                    class="scale-note"
+                    data-i18n="pod3Extra.viewNote"
+                  >
+                    Top-down North Pole view. Sizes not to scale.
+                  </p>
+
+                  <div class="substage-nav-row">
+                    <button
+                      id="btn-pod3-prev-stage"
+                      class="btn-secondary btn-small"
+                      type="button"
+                      data-i18n="pod3Extra.prevStageBtn"
+                    >
+                      ← 24H SPIN
+                    </button>
+                    <button
+                      id="btn-complete-orbit"
+                      class="btn-primary btn-gold"
+                      type="button"
+                      disabled
+                      data-i18n="pod3.completeBtn"
+                    >
+                      RESTORE CARTRIDGE 3
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 7: FINAL 5-QUESTION QUIZ & FAIL PATH -->
+        <section id="screen-quiz" class="screen screen-quiz">
+          <div class="quiz-container">
+            <div id="quiz-active-box" class="paper-card quiz-card">
+              <div class="quiz-header-row">
+                <span class="section-tag" data-i18n="quiz.tag"
+                  >FINAL MISSION EVALUATION</span
+                >
+                <span id="quiz-progress-label" class="status-pill"
+                  >QUESTION 1 OF 5</span
+                >
+              </div>
+
+              <h2 id="quiz-question-text" class="quiz-question-title">
+                Loading question...
+              </h2>
+
+              <div id="quiz-options-list" class="quiz-options-list"></div>
+
+              <div
+                id="quiz-feedback-panel"
+                class="quiz-feedback-panel is-hidden"
+              >
+                <p id="quiz-feedback-text" class="narrative-text"></p>
+                <button id="btn-quiz-next" class="btn-primary" type="button">
+                  NEXT QUESTION
+                </button>
+              </div>
+            </div>
+
+            <div id="quiz-fail-box" class="paper-card quiz-fail-card is-hidden">
+              <span class="section-tag" data-i18n="quiz.failTag"
+                >EVALUATION COMPLETE</span
+              >
+              <h2 class="hero-subtitle" data-i18n="quiz.failTitle">
+                ALMOST THERE CADET
+              </h2>
+              <p id="quiz-fail-score" class="status-pill">SCORE 0 OF 5</p>
+              <p class="narrative-text" data-i18n="quiz.failMsg">
+                Reach 4 correct answers to earn your medal. Review your notes
+                and try again.
+              </p>
+              <div class="result-actions-row">
+                <button
+                  id="btn-retry-quiz"
+                  class="btn-primary"
+                  type="button"
+                  data-i18n="quiz.retryBtn"
+                >
+                  RETRY QUIZ
+                </button>
+                <button
+                  id="btn-result-dashboard"
+                  class="btn-secondary"
+                  type="button"
+                  data-i18n="quiz.backDashBtn"
+                >
+                  MISSION CONTROL
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 8: CLEAN DIRECT FINAL BADGE SCREEN (NO STEPPER, ONE RETURN BUTTON) -->
+        <section
+          id="screen-badge-complete"
+          class="screen screen-badge-complete"
+        >
+          <div class="paper-card badge-complete-stage">
+            <div class="badge-visual-col">
+              <img
+                src="assets/images/master-badge.png"
+                alt="Mission Complete Medal"
+                class="final-badge-img float-slow"
+              />
+            </div>
+
+            <div class="badge-info-col">
+              <span class="section-tag" data-i18n="badge.certTag"
+                >OFFICIAL CERTIFICATION</span
+              >
+              <h2 class="hero-title badge-title" data-i18n="badge.title">
+                MISSION ACCOMPLISHED
+              </h2>
+              <span id="final-score-pill" class="status-pill badge-score-pill"
+                >SCORE 5 OF 5</span
+              >
+
+              <div class="learning-summary-box">
+                <span class="section-tag" data-i18n="badge.recapTag"
+                  >KEY TAKEAWAYS</span
+                >
+                <div class="summary-cards-grid">
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap1.title"
+                      >01 SPHERICAL EARTH</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap1.desc">
+                      Hull-first ships · Unequal shadows · Space photos
+                    </p>
+                  </div>
+
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap2.title"
+                      >02 LAYERS &amp; SPHERES</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap2.desc">
+                      Crust to solid Inner Core · Air, Life, Water, Rock
+                    </p>
+                  </div>
+
+                  <div class="summary-item-card">
+                    <strong
+                      class="summary-item-title"
+                      data-i18n="badge.recap3.title"
+                      >03 SPIN &amp; ORBIT</strong
+                    >
+                    <p class="data-text" data-i18n="badge.recap3.desc">
+                      24h Spin = Day &amp; Night · 365d Orbit = Seasons
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="badge-return-bar">
+            <button
+              id="btn-badge-home"
+              class="btn-primary btn-large"
+              type="button"
+              data-i18n="badge.homeBtn"
+            >
+              BACK TO HOME
             </button>
-            <button id="btn-cosmo-gotit" class="btn-primary" type="button" data-i18n="cosmo.gotIt">
-              GOT IT
-            </button>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      </main>
 
-    <!-- CENTERED SETTINGS & ACCESSIBILITY MODAL -->
-    <div id="settings-modal" class="centered-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-heading">
-      <div class="paper-card settings-modal-card">
-        <div class="modal-top-header">
-          <span class="section-tag" data-i18n="settings.tag">AUDIO AND ACCESSIBILITY</span>
-          <h2 id="settings-modal-heading" class="panel-title" data-i18n="settings.title">MISSION SETTINGS</h2>
-        </div>
+      <!-- FLOATING FULLSCREEN BUTTON (BOTTOM-RIGHT) -->
+      <button
+        id="btn-fullscreen"
+        class="fullscreen-btn"
+        type="button"
+        aria-label="FULLSCREEN"
+        title="FULLSCREEN"
+      >
+        <svg
+          id="fs-icon-enter"
+          class="fs-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+          <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg
+          id="fs-icon-exit"
+          class="fs-icon is-hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+          <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+          <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+          <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+        </svg>
+        <span id="fs-btn-label" class="fs-label">FULLSCREEN</span>
+      </button>
 
-        <div class="settings-list">
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-label" data-i18n="settings.bgmLabel">BACKGROUND MUSIC</span>
-              <span class="setting-hint" data-i18n="settings.bgmHint">Play ambient space music during exploration</span>
-            </div>
-            <button id="btn-toggle-bgm" class="audio-btn is-active" type="button">ON</button>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-label" data-i18n="settings.soundLabel">SOUND AND VOICE</span>
-              <span class="setting-hint" data-i18n="settings.soundHint">Enable Commander Cosmo speech and sound effects</span>
-            </div>
-            <button id="btn-toggle-mute" class="audio-btn is-active" type="button">ON</button>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-label" data-i18n="settings.textSizeLabel">TEXT SIZE</span>
-              <span class="setting-hint" data-i18n="settings.textSizeHint">Enlarge reading text and quiz options</span>
-            </div>
-            <button id="btn-toggle-textsize" class="audio-btn" type="button">STANDARD</button>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-label" data-i18n="settings.motionLabel">REDUCE MOTION</span>
-              <span class="setting-hint" data-i18n="settings.motionHint">Pause floating and shaking screen animations</span>
-            </div>
-            <button id="btn-toggle-motion" class="audio-btn" type="button">OFF</button>
-          </div>
-        </div>
-
-        <button id="btn-close-settings" class="btn-primary btn-full-width" type="button" data-i18n="settings.done">
-          DONE
-        </button>
-      </div>
-    </div>
-
-    <!-- POD COMPLETION TAKEAWAY MODAL (REPLACES ABRUPT AUTO-REDIRECT) -->
-    <div id="pod-takeaway-modal" class="centered-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="takeaway-title">
-      <div class="paper-card takeaway-modal-card">
-        <div class="takeaway-top-grid">
+      <!-- COSMO POP-UP MODAL (AUDIO-FIRST + MICRO-KEYWORD CUE + CC TOGGLE) -->
+      <div
+        id="cosmo-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cosmo-modal-speaker"
+      >
+        <div class="paper-card cosmo-modal-card">
           <div class="cosmo-modal-art">
-            <img id="takeaway-cosmo-img" src="assets/images/cosmo-celebrate.png" alt="Commander Cosmo" class="cosmo-modal-img" />
+            <img
+              id="cosmo-modal-img"
+              src="assets/images/cosmo-welcome.png"
+              alt="Commander Cosmo"
+              class="cosmo-modal-img"
+            />
           </div>
           <div class="cosmo-modal-body">
             <div class="cosmo-modal-header">
-              <span class="speaker-badge" data-i18n="cosmo.speaker">COMMANDER COSMO</span>
-              <span id="takeaway-tag" class="status-pill" data-i18n="takeawayModal.tag">CARTRIDGE RECOVERED</span>
+              <span
+                id="cosmo-modal-speaker"
+                class="speaker-badge"
+                data-i18n="cosmo.speaker"
+                >COMMANDER COSMO</span
+              >
+              <span id="cosmo-modal-tag" class="status-pill"
+                >MISSION BRIEFING</span
+              >
+              <span
+                id="cosmo-voice-indicator"
+                class="voice-indicator is-hidden"
+                aria-hidden="true"
+              >
+                <span class="voice-bars"><i></i><i></i><i></i></span>
+                <span class="voice-status-text" data-i18n="cosmo.listening"
+                  >LISTENING</span
+                >
+              </span>
             </div>
-            <h2 id="takeaway-title" class="panel-title">POD COMPLETE</h2>
-            <p id="takeaway-cosmo-line" class="narrative-text"></p>
+
+            <!-- Micro-Keyword Cue (Option 2) -->
+            <p id="cosmo-modal-cue" class="cue-headline">Start with Pod 01</p>
+
+            <!-- Full Transcript (Hidden by default when audio plays; CC or Auto-Fallback) -->
+            <p
+              id="cosmo-modal-text"
+              class="data-text caption-text is-hidden"
+            ></p>
+
+            <div class="cosmo-modal-actions">
+              <button
+                id="btn-cosmo-cc"
+                class="btn-secondary btn-small cc-btn"
+                type="button"
+                aria-pressed="false"
+                data-i18n="cosmo.ccBtn"
+              >
+                CC
+              </button>
+              <button
+                id="btn-cosmo-replay"
+                class="btn-secondary btn-small"
+                type="button"
+                data-i18n="cosmo.replay"
+              >
+                REPLAY VOICE
+              </button>
+              <button
+                id="btn-cosmo-gotit"
+                class="btn-primary"
+                type="button"
+                data-i18n="cosmo.gotIt"
+              >
+                GOT IT
+              </button>
+            </div>
           </div>
         </div>
-        <div id="takeaway-bullets" class="takeaway-bullets-box"></div>
-        <div class="cosmo-modal-actions">
-          <button id="btn-takeaway-replay" class="btn-secondary btn-small" type="button" data-i18n="cosmo.replay">REPLAY VOICE</button>
-          <button id="btn-takeaway-continue" class="btn-primary btn-gold" type="button">CONTINUE →</button>
+      </div>
+
+      <!-- CENTERED SETTINGS & ACCESSIBILITY MODAL (WITH SUBTITLES TOGGLE) -->
+      <div
+        id="settings-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-modal-heading"
+      >
+        <div class="paper-card settings-modal-card">
+          <div class="modal-top-header">
+            <span class="section-tag" data-i18n="settings.tag"
+              >AUDIO AND ACCESSIBILITY</span
+            >
+            <h2
+              id="settings-modal-heading"
+              class="panel-title"
+              data-i18n="settings.title"
+            >
+              MISSION SETTINGS
+            </h2>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label" data-i18n="settings.bgmLabel"
+                  >BACKGROUND MUSIC</span
+                >
+                <span class="setting-hint" data-i18n="settings.bgmHint"
+                  >Play ambient space music</span
+                >
+              </div>
+              <button
+                id="btn-toggle-bgm"
+                class="audio-btn is-active"
+                type="button"
+              >
+                ON
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label" data-i18n="settings.soundLabel"
+                  >SOUND AND VOICE</span
+                >
+                <span class="setting-hint" data-i18n="settings.soundHint"
+                  >Cosmo narration and sound effects</span
+                >
+              </div>
+              <button
+                id="btn-toggle-mute"
+                class="audio-btn is-active"
+                type="button"
+              >
+                ON
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label" data-i18n="settings.captionsLabel"
+                  >VOICE SUBTITLES</span
+                >
+                <span class="setting-hint" data-i18n="settings.captionsHint"
+                  >Show full text while Cosmo speaks</span
+                >
+              </div>
+              <button
+                id="btn-toggle-captions"
+                class="audio-btn is-muted"
+                type="button"
+              >
+                OFF
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label" data-i18n="settings.textSizeLabel"
+                  >TEXT SIZE</span
+                >
+                <span class="setting-hint" data-i18n="settings.textSizeHint"
+                  >Enlarge labels and quiz options</span
+                >
+              </div>
+              <button id="btn-toggle-textsize" class="audio-btn" type="button">
+                STANDARD
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label" data-i18n="settings.motionLabel"
+                  >REDUCE MOTION</span
+                >
+                <span class="setting-hint" data-i18n="settings.motionHint"
+                  >Pause floating and shaking effects</span
+                >
+              </div>
+              <button id="btn-toggle-motion" class="audio-btn" type="button">
+                OFF
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-close-settings"
+            class="btn-primary btn-full-width"
+            type="button"
+            data-i18n="settings.done"
+          >
+            DONE
+          </button>
+        </div>
+      </div>
+
+      <!-- POD COMPLETION TAKEAWAY MODAL (MICRO-CARDS + CC) -->
+      <div
+        id="pod-takeaway-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="takeaway-title"
+      >
+        <div class="paper-card takeaway-modal-card">
+          <div class="takeaway-top-grid">
+            <div class="cosmo-modal-art">
+              <img
+                id="takeaway-cosmo-img"
+                src="assets/images/cosmo-celebrate.png"
+                alt="Commander Cosmo"
+                class="cosmo-modal-img"
+              />
+            </div>
+            <div class="cosmo-modal-body">
+              <div class="cosmo-modal-header">
+                <span class="speaker-badge" data-i18n="cosmo.speaker"
+                  >COMMANDER COSMO</span
+                >
+                <span
+                  id="takeaway-tag"
+                  class="status-pill"
+                  data-i18n="takeawayModal.tag"
+                  >CARTRIDGE RECOVERED</span
+                >
+                <span
+                  id="takeaway-voice-indicator"
+                  class="voice-indicator is-hidden"
+                  aria-hidden="true"
+                >
+                  <span class="voice-bars"><i></i><i></i><i></i></span>
+                  <span class="voice-status-text" data-i18n="cosmo.listening"
+                    >LISTENING</span
+                  >
+                </span>
+              </div>
+              <h2 id="takeaway-title" class="panel-title">POD COMPLETE</h2>
+              <p id="takeaway-cosmo-cue" class="cue-headline"></p>
+              <p
+                id="takeaway-cosmo-line"
+                class="data-text caption-text is-hidden"
+              ></p>
+            </div>
+          </div>
+          <div id="takeaway-bullets" class="takeaway-bullets-box"></div>
+          <div class="cosmo-modal-actions">
+            <button
+              id="btn-takeaway-cc"
+              class="btn-secondary btn-small cc-btn"
+              type="button"
+              aria-pressed="false"
+              data-i18n="cosmo.ccBtn"
+            >
+              CC
+            </button>
+            <button
+              id="btn-takeaway-replay"
+              class="btn-secondary btn-small"
+              type="button"
+              data-i18n="cosmo.replay"
+            >
+              REPLAY VOICE
+            </button>
+            <button
+              id="btn-takeaway-continue"
+              class="btn-primary btn-gold"
+              type="button"
+            >
+              CONTINUE →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIELD NOTES MODAL (3 FREE TABS, OPTION 9) -->
+      <div
+        id="notes-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notes-modal-heading"
+      >
+        <div class="paper-card study-modal-card">
+          <div class="modal-top-header">
+            <span class="section-tag" data-i18n="notesModal.tag"
+              >FIELD NOTES</span
+            >
+            <h2
+              id="notes-modal-heading"
+              class="panel-title"
+              data-i18n="notesModal.title"
+            >
+              QUICK STUDY CARDS
+            </h2>
+          </div>
+
+          <div
+            id="notes-tabs"
+            class="study-tabs"
+            role="tablist"
+            aria-label="Study topics"
+          >
+            <button
+              class="study-tab-btn is-active"
+              type="button"
+              role="tab"
+              data-tab="shape"
+              aria-selected="true"
+              aria-controls="notes-tab-panel"
+              data-i18n="notesModal.tab1"
+            >
+              01 SHAPE
+            </button>
+            <button
+              class="study-tab-btn"
+              type="button"
+              role="tab"
+              data-tab="layers"
+              aria-selected="false"
+              aria-controls="notes-tab-panel"
+              data-i18n="notesModal.tab2"
+            >
+              02 LAYERS
+            </button>
+            <button
+              class="study-tab-btn"
+              type="button"
+              role="tab"
+              data-tab="orbit"
+              aria-selected="false"
+              aria-controls="notes-tab-panel"
+              data-i18n="notesModal.tab3"
+            >
+              03 ORBIT
+            </button>
+          </div>
+
+          <div
+            id="notes-tab-panel"
+            class="study-single-panel"
+            role="tabpanel"
+          ></div>
+
+          <button
+            id="btn-close-notes"
+            class="btn-primary btn-full-width"
+            type="button"
+            data-i18n="notesModal.closeBtn"
+          >
+            BACK TO MISSION
+          </button>
+        </div>
+      </div>
+
+      <!-- PRE-QUIZ READINESS RECAP MODAL (SEQUENTIAL CARDS 1/3 -> 2/3 -> 3/3, OPTION 9) -->
+      <div
+        id="prequiz-modal"
+        class="centered-modal is-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="prequiz-modal-heading"
+      >
+        <div class="paper-card study-modal-card">
+          <div class="modal-top-header">
+            <div class="prequiz-head-row">
+              <div>
+                <span class="section-tag" data-i18n="prequizModal.tag"
+                  >READY CHECK</span
+                >
+                <h2
+                  id="prequiz-modal-heading"
+                  class="panel-title"
+                  data-i18n="prequizModal.title"
+                >
+                  QUICK REVIEW BEFORE QUIZ
+                </h2>
+              </div>
+              <span id="prequiz-step-pill" class="status-pill"
+                >CARD 1 OF 3</span
+              >
+            </div>
+            <div id="prequiz-dots" class="prequiz-dots" aria-hidden="true">
+              <span class="prequiz-dot is-active" data-dot="0"></span>
+              <span class="prequiz-dot" data-dot="1"></span>
+              <span class="prequiz-dot" data-dot="2"></span>
+            </div>
+          </div>
+
+          <div id="prequiz-card-panel" class="study-single-panel"></div>
+
+          <div class="cosmo-modal-actions prequiz-actions">
+            <button
+              id="btn-prequiz-cancel"
+              class="btn-secondary btn-small"
+              type="button"
+              data-i18n="prequizModal.cancelBtn"
+            >
+              BACK
+            </button>
+            <div class="prequiz-step-btns">
+              <button
+                id="btn-prequiz-prev"
+                class="btn-secondary btn-small"
+                type="button"
+                disabled
+                data-i18n="prequizModal.prevBtn"
+              >
+                ← PREV
+              </button>
+              <button
+                id="btn-prequiz-next"
+                class="btn-primary"
+                type="button"
+                data-i18n="prequizModal.nextBtn"
+              >
+                NEXT 2/3 →
+              </button>
+              <button
+                id="btn-prequiz-start"
+                class="btn-primary btn-gold is-hidden"
+                type="button"
+                data-i18n="prequizModal.startBtn"
+              >
+                BEGIN QUIZ →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- FIELD NOTES MODAL (JUST-IN-TIME SCAFFOLDING) -->
-    <div id="notes-modal" class="centered-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="notes-modal-heading">
-      <div class="paper-card study-modal-card">
-        <div class="modal-top-header">
-          <span class="section-tag" data-i18n="notesModal.tag">FIELD NOTES</span>
-          <h2 id="notes-modal-heading" class="panel-title" data-i18n="notesModal.title">EXPEDITION STUDY GUIDE</h2>
-        </div>
-        <div id="notes-modal-body" class="study-modal-body"></div>
-        <button id="btn-close-notes" class="btn-primary btn-full-width" type="button" data-i18n="notesModal.closeBtn">BACK TO MISSION</button>
-      </div>
-    </div>
-
-    <!-- PRE-QUIZ READINESS RECAP MODAL -->
-    <div id="prequiz-modal" class="centered-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="prequiz-modal-heading">
-      <div class="paper-card study-modal-card">
-        <div class="modal-top-header">
-          <span class="section-tag" data-i18n="prequizModal.tag">READY CHECK</span>
-          <h2 id="prequiz-modal-heading" class="panel-title" data-i18n="prequizModal.title">REVIEW BEFORE THE FINAL QUIZ</h2>
-          <p class="data-text" data-i18n="prequizModal.desc">Read these key facts once before answering the 5 questions.</p>
-        </div>
-        <div id="prequiz-modal-body" class="study-modal-body"></div>
-        <div class="cosmo-modal-actions">
-          <button id="btn-prequiz-cancel" class="btn-secondary" type="button" data-i18n="prequizModal.cancelBtn">REVIEW PODS</button>
-          <button id="btn-prequiz-start" class="btn-primary btn-gold" type="button" data-i18n="prequizModal.startBtn">BEGIN QUIZ →</button>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
-  <script src="js/i18n.js"></script>
-  <script src="js/audio-manager.js"></script>
-  <script src="js/app.js"></script>
-</body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/audio-manager.js"></script>
+    <script src="js/app.js"></script>
+  </body>
 </html>
